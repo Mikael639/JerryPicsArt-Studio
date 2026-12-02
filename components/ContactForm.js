@@ -282,7 +282,7 @@ export default function ContactForm({ type = "" }) {
                 >
                   <legend className="text-[11px] uppercase tracking-[0.2em] text-ink/58">{fieldLabel}</legend>
                   <p id={hintId} className="text-xs text-ink/65">{copy.weddingHighlightsHint}</p>
-                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <div className={`grid grid-cols-2 gap-2 ${field.options.length <= 3 ? "sm:grid-cols-3" : "sm:grid-cols-4"}`}>
                     {field.options.map((option) => (
                       <label key={option} className="flex items-center gap-2 rounded-xl border border-line/18 bg-paper/88 px-3 py-2 text-sm text-ink/80">
                         <input
