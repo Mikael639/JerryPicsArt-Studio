@@ -14,6 +14,8 @@ import Script from "next/script";
 import { GoogleTagManager } from "@next/third-parties/google";
 import ClarityLoader from "../components/ClarityLoader";
 import ConsentBanner from "../components/ConsentBanner";
+import JsonLd from "../components/JsonLd";
+import { siteJsonLd } from "../lib/structuredData";
 import { CONSENT_DEFAULT_SCRIPT, GTM_ID } from "../lib/tracking";
 import { getSiteUrl, siteConfig, toAbsoluteUrl } from "../lib/siteConfig";
 import { getCategories, getMaintenanceMode } from "../lib/siteSettings";
@@ -134,6 +136,8 @@ export default async function RootLayout({ children }) {
   return (
     <html lang={lang} className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
       <body className="antialiased" suppressHydrationWarning>
+        {/* Données structurées communes : le site, l'entreprise et son fondateur (pages publiques seulement). */}
+        {!isAdmin ? <JsonLd data={siteJsonLd(lang)} /> : null}
         {/* Suivi statistique : pages publiques seulement (jamais l'administration), consentement refusé par défaut. */}
         {!isAdmin ? (
           <>

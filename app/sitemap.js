@@ -1,6 +1,24 @@
 import { getCustomCollections } from "../lib/categories";
+import { getPublicPhotos } from "../lib/photoRepository";
 import { sitePages, toAbsoluteUrl } from "../lib/siteConfig";
 import { getCategories } from "../lib/siteSettings";
+
+// Images déclarées dans le sitemap : les photos publiées de chaque page, au maximum 10 par page.
+const PAGE_IMAGE_CATEGORIES = {
+  "/signature": "Fashion Week & Celebrities",
+  "/evenements": "Events",
+  "/mariage": "Fashion Wedding",
+  "/entreprises": "Studio",
+};
+const IMAGES_PER_PAGE = 10;
+
+function imageUrls(photos) {
+  const urls = photos
+    .map((photo) => photo?.src)
+    .filter((src) => typeof src === "string" && src)
+    .map((src) => (/^https?:\/\//.test(src) ? src : toAbsoluteUrl(src)));
+  return [...new Set(urls)].slice(0, IMAGES_PER_PAGE);
+}
 
 export default async function sitemap() {
   const currentDate = new Date();
@@ -15,10 +33,27 @@ export default async function sitemap() {
     })),
   ];
 
-  return pages.map((page) => ({
-    url: toAbsoluteUrl(page.href),
-    lastModified: currentDate,
-    changeFrequency: page.changeFrequency,
-    priority: page.priority,
-  }));
+  // L'accueil montre les photos du diaporama ; chaque univers, les photos de sa catégorie.
+  const [homePhotos, categoryPhotos] = await Promise.all([
+    getPublicPhotos({ limit: 60 }).catch(() => []),
+    Promise.all(
+      Object.entries(PAGE_IMAGE_CATEGORIES).map(async ([href, category]) => [
+        href,
+        await getPublicPhotos({ category, limit: IMAGES_PER_PAGE * 2 }).catch(() => []),
+      ])
+    ),
+  ]);
+  const imagesByPage = new Map(categoryPhotos.map(([href, photos]) => [href, imageUrls(photos)]));
+  imagesByPage.set("/", imageUrls(homePhotos.filter((photo) => photo.roles?.includes("hero"))));
+
+  return pages.map((page) => {
+    const images = imagesByPage.get(page.href) || [];
+    return {
+      url: toAbsoluteUrl(page.href),
+      lastModified: currentDate,
+      changeFrequency: page.changeFrequency,
+      priority: page.priority,
+      ...(images.length ? { images } : {}),
+    };
+  });
 }

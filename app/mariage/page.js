@@ -10,6 +10,8 @@ import TrackedLink from "../../components/ui/TrackedLink";
 import WeddingDay from "../../components/ui/WeddingDay";
 import ArticleEnd from "../../components/ui/ArticleEnd";
 import StickyDateButton from "../../components/mariage/StickyDateButton";
+import JsonLd from "../../components/JsonLd";
+import { imageObjectJsonLd, serviceOffersJsonLd } from "../../lib/structuredData";
 import { MARIAGE_CHAPITRES } from "../../data/mariageJournee";
 import { showPlaceholders } from "../../data/placeholders";
 import { getPublicPhotos } from "../../lib/photoRepository";
@@ -65,9 +67,21 @@ export default async function MariagePage() {
       : { alt: copy.photographerPortraitAlt, ...aboutCopy.profilePhoto }
     : null;
   const dateHref = "/contact?type=mariage";
+  const jsonLd = [
+    serviceOffersJsonLd({
+      name: copy.title,
+      serviceType: lang === "en" ? "Wedding photography" : "Photographie de mariage",
+      description: copy.introLead,
+      path: "/mariage",
+      offers: copy.offers,
+      lang,
+    }),
+    imageObjectJsonLd({ src: opening?.src, alt: opening?.alt, name: opening?.title }),
+  ];
 
   return (
     <div className="page-shell space-y-16 md:space-y-24">
+      <JsonLd data={jsonLd} />
       {/* Ouverture : une photo, une phrase, un bouton, le tout visible sans défiler sur téléphone. */}
       <section className="mx-auto max-w-7xl px-4 pt-6 md:px-8 md:pt-10">
         <h1 className="sr-only">{copy.title}</h1>
