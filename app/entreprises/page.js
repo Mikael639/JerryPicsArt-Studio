@@ -162,7 +162,7 @@ export default async function EntreprisesPage() {
 
           {/* 7. Études de cas. 8. Témoignage client : ajouté quand une citation sera validée par le client. */}
           <JournalCards
-            articles={getCaseStudyCards("entreprises")}
+            articles={await getCaseStudyCards("entreprises")}
             eyebrow={copy.casesEyebrow}
             title={copy.casesTitle}
             readLabel={copy.casesRead}

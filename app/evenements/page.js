@@ -126,7 +126,7 @@ export default async function EvenementsPage() {
 
           {/* 6. Études de cas */}
           <JournalCards
-            articles={getCaseStudyCards("evenements")}
+            articles={await getCaseStudyCards("evenements")}
             eyebrow={copy.casesEyebrow}
             title={copy.casesTitle}
             readLabel={copy.casesRead}

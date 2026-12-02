@@ -10,6 +10,7 @@ import WeddingDay from "../../components/ui/WeddingDay";
 import ArticleEnd from "../../components/ui/ArticleEnd";
 import StickyDateButton from "../../components/mariage/StickyDateButton";
 import CoupleQuote from "../../components/mariage/CoupleQuote";
+import { getTestimonials, localizeTestimonials } from "../../lib/siteContent";
 import JournalCards from "../../components/ui/JournalCards";
 import JsonLd from "../../components/JsonLd";
 import { imageObjectJsonLd, serviceOffersJsonLd } from "../../lib/structuredData";
@@ -40,11 +41,17 @@ export async function generateMetadata() {
 const OPENING_PHOTO_ID = "a3c1892b-45b9-44ff-a99f-ee47b609ad03";
 
 export default async function MariagePage() {
-  const [photos, lang, aboutCopy] = await Promise.all([
+  const [photos, lang, aboutCopy, testimonials] = await Promise.all([
     getPublicPhotos({ category: "Fashion Wedding" }).catch(() => []),
     getServerLang(),
     getAboutCopy(),
+    getTestimonials().catch(() => []),
   ]);
+  // Témoignages des couples : base de données (administration > Avis, prestation « Mariage »).
+  const weddingTestimonials = localizeTestimonials(
+    testimonials.filter((item) => item.prestation === "mariage"),
+    lang
+  );
   const copy = PAGES_COPY.mariage[lang] || PAGES_COPY.mariage.fr;
 
   // Les photos du récit : celles de data/mariageJournee.js encore publiées, avec leur source actuelle.
@@ -141,7 +148,7 @@ export default async function MariagePage() {
         <WeddingDay chapters={chapters.slice(4)} quote={copy.quote} quoteBefore />
 
         {/* « Ils racontent » : témoignages validés par écrit par les couples (textes dans lib/i18n.js). */}
-        <CoupleQuote items={copy.testimonials} title={copy.testimonialsTitle} photo={getMariagePhotos("parole", lang)[0]} />
+        <CoupleQuote items={weddingTestimonials} title={copy.testimonialsTitle} photo={getMariagePhotos("parole", lang)[0]} />
 
         <section className="mx-auto max-w-7xl px-4 md:px-8" aria-labelledby="regard-de-mode">
           <div className="grid items-center gap-10 lg:grid-cols-[7fr_5fr] lg:gap-16">
@@ -196,7 +203,7 @@ export default async function MariagePage() {
 
         {/* Histoires de mariages : trois articles du Journal. Rien tant qu'il n'y en a pas. */}
         <JournalCards
-          articles={pickWeddingArticles()}
+          articles={await pickWeddingArticles()}
           eyebrow={copy.storiesEyebrow}
           title={copy.storiesTitle}
           readLabel={copy.storiesRead}

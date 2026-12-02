@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { sendB2bDeck, validateB2bRequest } from "../../lib/b2bLead";
+import { createContactMessage } from "../../lib/contactStore";
 import { consumeRateLimit } from "../../lib/rateLimit";
 import { siteConfig } from "../../lib/siteConfig";
 
@@ -49,6 +50,20 @@ export async function requestB2bDeck(_previousState, formData) {
 
   const limiter = consumeRateLimit(`b2b:${await getClientIp()}`, { limit: 3, windowMs: 10 * 60 * 1000 });
   if (!limiter.allowed) return { status: "error", message: msg.rateLimit, errors: {} };
+
+  // Trace de la demande dans l'administration (Messages), avant l'envoi : si l'e-mail échoue, Jerry voit quand même
+  // qui a demandé le dossier. Une base indisponible ne bloque pas l'envoi (createContactMessage gère l'erreur).
+  const { firstName, company, email, lang: requestLang } = validation.sanitized;
+  await createContactMessage({
+    name: firstName,
+    email,
+    company,
+    serviceType: "Dossier B2B",
+    preferredContact: "Email",
+    project: `Demande du dossier B2B depuis la page Entreprises & lieux (PDF envoyé automatiquement par e-mail${
+      requestLang === "en" ? ", visiteur anglophone" : ""
+    }).`,
+  });
 
   try {
     await sendB2bDeck(validation.sanitized);

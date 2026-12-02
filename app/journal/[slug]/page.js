@@ -11,11 +11,12 @@ import { getServerLang } from "../../../lib/serverLang";
 import { getSiteUrl, siteConfig, toAbsoluteUrl } from "../../../lib/siteConfig";
 import { imageObjectJsonLd } from "../../../lib/structuredData";
 
-// Une page par article du Journal (data/journal.js). Tant qu'il n'y a pas d'article, aucune page n'existe.
-export const dynamicParams = false;
+// Une page par article du Journal (base de données, sinon data/journal.js). Un article ajouté dans la base après la
+// mise en ligne est aussi servi (dynamicParams) ; une adresse inconnue renvoie la page 404.
+export const dynamicParams = true;
 
-export function generateStaticParams() {
-  return getAllJournalArticles().map((article) => ({ slug: article.slug }));
+export async function generateStaticParams() {
+  return (await getAllJournalArticles()).map((article) => ({ slug: article.slug }));
 }
 
 const COPY = {
@@ -82,7 +83,7 @@ const COPY = {
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const lang = await getServerLang();
-  const article = getJournalArticle(slug, lang);
+  const article = await getJournalArticle(slug, lang);
   if (!article) return {};
 
   return buildPageMetadata({
@@ -97,7 +98,7 @@ export async function generateMetadata({ params }) {
 export default async function JournalArticlePage({ params }) {
   const { slug } = await params;
   const lang = await getServerLang();
-  const article = getJournalArticle(slug, lang);
+  const article = await getJournalArticle(slug, lang);
   if (!article) notFound();
 
   const copy = COPY[lang] || COPY.fr;

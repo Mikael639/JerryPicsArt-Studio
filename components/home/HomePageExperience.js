@@ -542,7 +542,7 @@ export default function HomePageExperience({
 
       {/* « Ils racontent » : les témoignages réels s'affichent dès qu'il y en a (administration > Avis). */}
       <Testimonials
-        items={testimonials?.length ? testimonials : copy.defaultTestimonials || []}
+        items={testimonials || []}
         limit={3}
         tone="dark"
         title={copy.testimonialsTitle}

@@ -7,7 +7,7 @@ import { getPublicPhotos } from "../lib/photoRepository";
 import JsonLd from "../components/JsonLd";
 import { imageObjectJsonLd } from "../lib/structuredData";
 import { buildPageMetadata } from "../lib/seo";
-import { getStats, getTestimonials } from "../lib/siteContent";
+import { getStats, getTestimonials, localizeTestimonials } from "../lib/siteContent";
 import { getLayout } from "../lib/layoutContent";
 import { getVitrine } from "../lib/vitrineContent";
 import { getAboutCopy, getHomeCopy } from "../lib/siteSettings";
@@ -152,10 +152,10 @@ export default async function HomePage() {
         // Seules les photos du diaporama d'ouverture partent au navigateur (pas les centaines du catalogue).
         cinematicPool={photos.filter((photo) => photo.roles?.includes("hero"))}
         stats={stats}
-        testimonials={testimonials}
+        testimonials={localizeTestimonials(testimonials, lang, { short: true })}
         siteText={await getHomeCopy()}
         aboutPortrait={await getAboutPortrait(lang)}
-        journalArticles={pickHomeArticles()}
+        journalArticles={await pickHomeArticles()}
       />
     </>
   );

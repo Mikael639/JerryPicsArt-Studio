@@ -15,6 +15,7 @@ const CONFIGS = {
     empty: { texte: "", auteur: "", prestation: "mariage" },
     fields: [
       { key: "texte", label: "Avis", kind: "textarea", max: 600 },
+      { key: "texteCourt", label: "Version courte pour l'accueil (facultatif)", kind: "textarea", max: 300 },
       { key: "auteur", label: "Nom ou prénom et fonction", kind: "text", max: 120 },
       { key: "prestation", label: "Type de prestation", kind: "select", options: PRESTATION_OPTIONS },
     ],
