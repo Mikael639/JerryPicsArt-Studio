@@ -10,6 +10,7 @@ import ContactBlock from "../../components/ui/ContactBlock";
 import DarkChapter from "../../components/ui/DarkChapter";
 import Faq from "../../components/ui/Faq";
 import TrackedLink from "../../components/ui/TrackedLink";
+import B2bDeckForm from "../../components/entreprises/B2bDeckForm";
 import JsonLd from "../../components/JsonLd";
 import { loadUniversForPage } from "../../lib/loadUnivers";
 import { getVitrine } from "../../lib/vitrineContent";
@@ -238,7 +239,7 @@ export default async function EntreprisesPage() {
 
           {/* 13. Dossier B2B */}
           <section id="dossier-b2b" className="mx-auto max-w-7xl scroll-mt-28 px-4 md:px-8">
-            <Reveal className="grid items-center gap-8 overflow-hidden rounded-panel border border-line/15 bg-white/60 p-8 md:grid-cols-[auto_1fr_auto] md:gap-12 md:p-12">
+            <Reveal className="grid items-center gap-8 overflow-hidden rounded-panel border border-line/15 bg-white/60 p-8 md:grid-cols-[auto_1fr] md:gap-12 md:p-12">
               <div
                 aria-hidden="true"
                 className="theme-default relative mx-auto flex h-48 w-36 flex-col justify-between rounded-[0.9rem] border border-line/20 bg-paper p-4 shadow-[0_24px_60px_rgba(12,10,8,0.14)] md:mx-0 md:h-56 md:w-40"
@@ -251,19 +252,15 @@ export default async function EntreprisesPage() {
                 </span>
                 <span className="text-[10px] font-bold uppercase tracking-[0.24em] text-accent">{copy.b2bBadge}</span>
               </div>
-              <div className="space-y-3 text-center md:text-left">
-                <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-ink/45">{copy.b2bEyebrow}</p>
-                <h2 className="font-serif text-3xl leading-tight tracking-tight md:text-4xl">{copy.b2bTitle}</h2>
-                <p className="max-w-xl text-base leading-relaxed text-ink/70">{copy.b2bText}</p>
+              <div className="space-y-6">
+                <div className="space-y-3 text-center md:text-left">
+                  <p className="text-[11px] font-bold uppercase tracking-[0.28em] text-ink/45">{copy.b2bEyebrow}</p>
+                  <h2 className="font-serif text-3xl leading-tight tracking-tight md:text-4xl">{copy.b2bTitle}</h2>
+                  <p className="max-w-xl text-base leading-relaxed text-ink/70 md:mx-0 mx-auto">{copy.b2bText}</p>
+                </div>
+                {/* Prénom, entreprise, e-mail : le dossier part par e-mail (lien), Jerry reçoit les coordonnées. */}
+                <B2bDeckForm copy={copy.b2bForm} />
               </div>
-              {/* Remplacé par le formulaire (prénom, entreprise, e-mail) au lot du dossier B2B. */}
-              <TrackedLink
-                href="/dossier-b2b-jerrypicsart.pdf"
-                event="telechargement_dossier_b2b"
-                className="mx-auto inline-flex flex-col items-center rounded-full border border-ink px-7 py-3.5 text-[12px] font-bold uppercase tracking-[0.18em] text-ink transition-colors hover:bg-ink hover:text-paper md:mx-0"
-              >
-                {copy.b2bButton}
-              </TrackedLink>
             </Reveal>
           </section>
 
