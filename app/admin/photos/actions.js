@@ -27,6 +27,7 @@ import { getUniversOverrides, updateUniversOverride } from "../../../lib/univers
 import { getUniversList } from "../../../data/univers";
 import { deleteR2Object, isR2Configured, uploadR2Object } from "../../../lib/r2Storage";
 import { createB2bDeckUploadTicket, getB2bDeck, publishB2bDeck } from "../../../lib/b2bDeckStore";
+import { getJournalForAdmin, saveJournal } from "../../../lib/journalAdmin";
 import { clearLoginFailures, getLoginBlock, recordLoginFailure } from "../../../lib/loginThrottle";
 import { sendTrustpilotReviewInvitation } from "../../../lib/reviewInvitation";
 import crypto from "node:crypto";
@@ -81,6 +82,72 @@ export async function publishB2bDeckAction(formData) {
     console.error("B2B deck publish failed", error);
     return createActionResult({ ok: false, message: error.message || "La publication du dossier a échoué." });
   }
+}
+
+// Journal et études de cas (onglet « Journal ») : lecture, enregistrement, envoi de photos.
+export async function getJournalAdminAction() {
+  const cookieStore = await getAuthorizedCookieStore();
+  if (!cookieStore) return unauthorizedResult();
+  return createActionResult({ ok: true, message: "", data: await getJournalForAdmin() });
+}
+
+export async function saveJournalAction(input) {
+  const cookieStore = await getAuthorizedCookieStore();
+  if (!cookieStore) return unauthorizedResult();
+  try {
+    const journal = await saveJournal(input);
+    revalidateTag("site-settings");
+    revalidatePath("/", "layout");
+    return createActionResult({ ok: true, message: "Journal enregistré. Le site est à jour.", data: journal });
+  } catch (error) {
+    console.error("Journal save failed", error);
+    return createActionResult({ ok: false, message: error.message || "Impossible d'enregistrer le Journal." });
+  }
+}
+
+// Photos d'un article : WebP de 2 000 px au plus sur R2 (journal/<slug>/). Elles ne sont ajoutées à l'article
+// qu'au clic sur « Enregistrer ». formData : slug, files.
+export async function uploadJournalPhotosAction(formData) {
+  const cookieStore = await getAuthorizedCookieStore();
+  if (!cookieStore) return unauthorizedResult();
+  if (!isR2Configured()) return createActionResult({ ok: false, message: "Le stockage R2 n'est pas encore configuré." });
+
+  const slug = toStringValue(formData.get("slug"));
+  if (!/^[a-z0-9-]{1,120}$/.test(slug)) return createActionResult({ ok: false, message: "Adresse de l'article invalide." });
+  const files = formData.getAll("files").filter((value) => value && typeof value !== "string");
+  if (files.length === 0) return createActionResult({ ok: false, message: "Veuillez sélectionner au moins une image." });
+  if (files.some((file) => !file.type?.startsWith("image/"))) {
+    return createActionResult({ ok: false, message: "Seuls les fichiers image sont acceptés." });
+  }
+  if (files.some((file) => file.size > MAX_UPLOAD_FILE_SIZE_BYTES)) {
+    return createActionResult({ ok: false, message: "Un fichier dépasse la limite de 15 Mo." });
+  }
+
+  const photos = [];
+  const failed = [];
+  for (const file of files) {
+    try {
+      const output = await sharp(Buffer.from(await file.arrayBuffer()))
+        .rotate()
+        .resize(2000, 2000, { fit: "inside", withoutEnlargement: true })
+        .webp({ quality: 82 })
+        .toBuffer({ resolveWithObject: true });
+      const { publicUrl } = await uploadR2Object({
+        storagePath: `journal/${slug}/${slug}-${crypto.randomUUID().slice(0, 8)}.webp`,
+        buffer: output.data,
+        contentType: "image/webp",
+      });
+      photos.push({ src: publicUrl, width: output.info.width, height: output.info.height, alt: { fr: "", en: "" } });
+    } catch {
+      failed.push(file.name || "photo");
+    }
+  }
+  if (photos.length === 0) return createActionResult({ ok: false, message: `Impossible de traiter : ${failed.join(", ")}.` });
+  return createActionResult({
+    ok: true,
+    message: `${photos.length} photo(s) ajoutée(s)${failed.length ? `, ${failed.length} ignorée(s)` : ""}. Écrivez leur description puis enregistrez.`,
+    data: photos,
+  });
 }
 
 function unauthorizedResult(message = "Session expirée ou non autorisée.") {

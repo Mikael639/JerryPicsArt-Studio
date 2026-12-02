@@ -22,6 +22,7 @@ import AdminContentEditor from "./AdminContentEditor";
 import AdminUniversEditor from "./AdminUniversEditor";
 import AdminClientsEditor from "./AdminClientsEditor";
 import AdminB2bDeck from "./AdminB2bDeck";
+import AdminJournalEditor from "./AdminJournalEditor";
 import AdminCategoryManager from "./AdminCategoryManager";
 import AdminDashboard from "./AdminDashboard";
 import AdminFeedback from "./AdminFeedback";
@@ -124,6 +125,7 @@ export default function AdminPhotosClient({
       badgeLabel: pendingMessagesCount > 0 ? `${pendingMessagesCount} à traiter` : undefined,
     },
     { id: "reviews", label: "Avis clients" },
+    { id: "journal", label: "Journal" },
     { id: "settings", label: "Textes & réglages" },
   ];
 
@@ -630,6 +632,9 @@ export default function AdminPhotosClient({
           />
         </div>
       ) : null}
+
+      {/* ONGLET JOURNAL : ARTICLES ET ÉTUDES DE CAS */}
+      {activeTab === "journal" ? <AdminJournalEditor onStatus={setStatusMessage} onError={setErrorMessage} /> : null}
 
       {/* ONGLET 6 : TEXTES & RÉGLAGES (AVEC SOUS-ONGLETS) */}
       {activeTab === "settings" ? (
