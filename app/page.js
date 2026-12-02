@@ -15,6 +15,7 @@ import { getMariagePhotos } from "../lib/mariagePhotos";
 import { pickHomeArticles } from "../lib/journal";
 import { HOME_PAGE_COPY } from "../lib/i18n";
 import { METADATA_COPY } from "../lib/i18n";
+import { siteAsset } from "../lib/publicAssets";
 import { getServerLang } from "../lib/serverLang";
 
 export async function generateMetadata() {
@@ -38,16 +39,16 @@ async function getAboutPortrait(lang) {
 }
 
 const fallbackByCategory = {
-  Events: "/images/mariage/5.jpg",
-  "Fashion Week & Celebrities": "/images/mariage/5.jpg",
-  Studio: "/images/mariage/5.jpg",
-  "Fashion Wedding": "/images/mariage/4.jpg",
-  Portfolio: "/images/mariage/5.jpg",
+  Events: siteAsset("mariage/mariage-ceremonie-laique-baiser-sous-un-saule.webp"),
+  "Fashion Week & Celebrities": siteAsset("mariage/mariage-ceremonie-laique-baiser-sous-un-saule.webp"),
+  Studio: siteAsset("mariage/mariage-ceremonie-laique-baiser-sous-un-saule.webp"),
+  "Fashion Wedding": siteAsset("mariage/mariage-ceremonie-laique-baiser-sous-un-saule.webp"),
+  Portfolio: siteAsset("mariage/mariage-ceremonie-laique-baiser-sous-un-saule.webp"),
 };
 
 const defaultFallbackPhoto = {
   id: "fallback-photo",
-  src: "/images/mariage/5.jpg",
+  src: siteAsset("mariage/mariage-ceremonie-laique-baiser-sous-un-saule.webp"),
   alt: "Photographie JerryPicsArt",
   title: "Sélection JerryPicsArt",
   category: "Portfolio",

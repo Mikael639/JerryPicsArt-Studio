@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "import:local-photos": "node scripts/import-local-photos.mjs",
-    "prepare:mariage-photos": "node scripts/prepare-mariage-photos.mjs",
+    "prepare:mariage-photos": "node --env-file=.env.local scripts/prepare-mariage-photos.mjs",
     "optimize:images": "node scripts/optimize-supabase-images.mjs",
     "migrate:images:r2": "node scripts/migrate-supabase-images-to-r2.mjs"
   },
