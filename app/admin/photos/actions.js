@@ -26,6 +26,7 @@ import { setVitrinePhoto, setVitrineWedding } from "../../../lib/vitrineContent"
 import { getUniversOverrides, updateUniversOverride } from "../../../lib/universContent";
 import { getUniversList } from "../../../data/univers";
 import { deleteR2Object, isR2Configured, uploadR2Object } from "../../../lib/r2Storage";
+import { createB2bDeckUploadTicket, getB2bDeck, publishB2bDeck } from "../../../lib/b2bDeckStore";
 import { clearLoginFailures, getLoginBlock, recordLoginFailure } from "../../../lib/loginThrottle";
 import { sendTrustpilotReviewInvitation } from "../../../lib/reviewInvitation";
 import crypto from "node:crypto";
@@ -50,6 +51,37 @@ import {
   updateHomeCopy,
   updateMaintenanceMode,
 } from "../../../lib/siteSettings";
+
+// Dossier B2B (Textes & réglages > Dossier B2B) : étape 1, adresse d'envoi pour le navigateur ; étape 2, publication.
+export async function getB2bDeckAction() {
+  const cookieStore = await getAuthorizedCookieStore();
+  if (!cookieStore) return unauthorizedResult();
+  return createActionResult({ ok: true, message: "", data: await getB2bDeck() });
+}
+
+export async function createB2bDeckUploadAction() {
+  const cookieStore = await getAuthorizedCookieStore();
+  if (!cookieStore) return unauthorizedResult();
+  try {
+    return createActionResult({ ok: true, message: "", data: await createB2bDeckUploadTicket() });
+  } catch (error) {
+    console.error("B2B deck upload ticket failed", error);
+    return createActionResult({ ok: false, message: "Impossible de préparer l'envoi. Réessayez dans un instant." });
+  }
+}
+
+export async function publishB2bDeckAction(formData) {
+  const cookieStore = await getAuthorizedCookieStore();
+  if (!cookieStore) return unauthorizedResult();
+  try {
+    const deck = await publishB2bDeck(String(formData.get("path") || ""));
+    revalidateTag("site-settings");
+    return createActionResult({ ok: true, message: "Nouveau dossier B2B en ligne.", data: deck });
+  } catch (error) {
+    console.error("B2B deck publish failed", error);
+    return createActionResult({ ok: false, message: error.message || "La publication du dossier a échoué." });
+  }
+}
 
 function unauthorizedResult(message = "Session expirée ou non autorisée.") {
   return createActionResult({ ok: false, message });

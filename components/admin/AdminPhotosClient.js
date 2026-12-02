@@ -21,6 +21,7 @@ import AdminAboutEditor from "./AdminAboutEditor";
 import AdminContentEditor from "./AdminContentEditor";
 import AdminUniversEditor from "./AdminUniversEditor";
 import AdminClientsEditor from "./AdminClientsEditor";
+import AdminB2bDeck from "./AdminB2bDeck";
 import AdminCategoryManager from "./AdminCategoryManager";
 import AdminDashboard from "./AdminDashboard";
 import AdminFeedback from "./AdminFeedback";
@@ -47,6 +48,7 @@ const settingsSubTabs = [
   { id: "references", label: "Références", description: "Personnalités, maisons, médias et lieux" },
   { id: "series", label: "Textes des séries", description: "Phrase de contexte sous chaque série" },
   { id: "clients", label: "Logos clients", description: "Bande « Ils nous ont fait confiance » (Entreprises & lieux)" },
+  { id: "dossier-b2b", label: "Dossier B2B", description: "PDF envoyé par e-mail aux entreprises" },
   { id: "univers", label: "Textes des univers", description: "Titre, crédits et phrase de contexte de chaque univers" },
   { id: "themes", label: "Catégories & guide", description: "Ajouter une catégorie, pages du site" },
 ];
@@ -699,6 +701,8 @@ export default function AdminPhotosClient({
               onError={setErrorMessage}
             />
           ) : null}
+
+          {settingsSubTab === "dossier-b2b" ? <AdminB2bDeck onStatus={setStatusMessage} onError={setErrorMessage} /> : null}
 
           {settingsSubTab === "clients" ? (
             <AdminClientsEditor

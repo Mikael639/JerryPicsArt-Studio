@@ -52,13 +52,6 @@ const nextConfig = {
     return [
       { source: "/gallery", destination: "/signature", permanent: true },
       { source: "/about", destination: "/a-propos", permanent: true },
-      // Dossier B2B rangé sur Cloudflare R2 (lib/publicAssets.js) : l'adresse du site, déjà envoyée dans des e-mails,
-      // y renvoie. Temporaire (307) pour que Jerry puisse remplacer le fichier sans que les navigateurs gardent l'ancien lien.
-      {
-        source: "/dossier-b2b-jerrypicsart.pdf",
-        destination: "https://pub-d4f9c0a9276b43b1a7234655d471e270.r2.dev/documents/dossier-b2b-jerrypicsart.pdf",
-        permanent: false,
-      },
     ];
   },
   images: {
