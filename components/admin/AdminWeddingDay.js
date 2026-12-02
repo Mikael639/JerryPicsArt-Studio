@@ -3,10 +3,13 @@
 import { useMemo, useState } from "react";
 import { setWeddingChapterAction } from "../../app/admin/photos/actions";
 import { MARIAGE_CHAPITRES } from "../../data/mariageJournee";
+import { getMariagePhotos } from "../../lib/mariagePhotos";
 import Picker, { buttonClass, Thumb } from "./AdminPhotoPicker";
 
 // Journée de mariage (page Mariage) : les photos de chaque moment, de 9 h à 22 h. Sans modification, le site garde
-// les photos d'origine (data/mariageJournee.js) ; une étape enregistrée ici les remplace.
+// la sélection de Jerry (data/mariagePhotos.mjs) et, à défaut, les anciennes photos (data/mariageJournee.js) ;
+// une étape enregistrée ici les remplace. Ces « photos d'origine » doivent être exactement celles du site : sinon,
+// enregistrer une étape ferait revenir les anciennes photos.
 
 const CHAPTERS = [
   { key: "preparatifs", heure: "9 h", titre: "Les préparatifs" },
@@ -176,16 +179,23 @@ function Chapter({ chapter, defaults, saved, photos, universList, onSaved, onSta
 }
 
 export default function AdminWeddingDay({ photos, universList, vitrine, onVitrineChange, onStatus, onError }) {
-  // Photos d'origine de chaque étape : celles de data/mariageJournee.js encore présentes dans la photothèque.
+  // Photos d'origine de chaque étape, dans le même ordre de priorité que la page Mariage : la sélection de Jerry
+  // (data/mariagePhotos.mjs), sinon les anciennes photos de data/mariageJournee.js encore présentes dans la photothèque.
   const defaults = useMemo(() => {
     const byId = new Map(photos.map((photo) => [photo.id, photo]));
     return Object.fromEntries(
-      CHAPTERS.map(({ key }) => [
-        key,
-        (MARIAGE_CHAPITRES[key] || [])
-          .filter((item) => byId.has(item.id))
-          .map((item) => ({ src: byId.get(item.id).src, alt: item.alt, width: item.width, height: item.height })),
-      ])
+      CHAPTERS.map(({ key }) => {
+        const selection = getMariagePhotos(key, "fr");
+        if (selection.length) {
+          return [key, selection.map((photo) => ({ src: photo.src, alt: photo.alt, width: photo.width, height: photo.height }))];
+        }
+        return [
+          key,
+          (MARIAGE_CHAPITRES[key] || [])
+            .filter((item) => byId.has(item.id))
+            .map((item) => ({ src: byId.get(item.id).src, alt: item.alt, width: item.width, height: item.height })),
+        ];
+      })
     );
   }, [photos]);
 
