@@ -137,15 +137,15 @@ const UNIVERS = [
     slug: "monaco-culture",
     court: { fr: "Monaco & Cannes", en: "Monaco & Cannes" },
     titre: { fr: "Luxe & international : Monaco et Cannes", en: "Luxury & international: Monaco and Cannes" },
-    credits: "Concerto West Africa · Expérience Orun · Beluga × Monaco · Festival de Cannes",
+    credits: "Concerto West Africa · VIP Experience with Concerto · Beluga × Monaco · Festival de Cannes",
     contexte: {
       fr: "Des invités VIP suivis au Grand Prix de Monaco et au Festival de Cannes, du yacht au tapis rouge.",
       en: "VIP guests followed at the Monaco Grand Prix and the Cannes Film Festival, from the yacht to the red carpet.",
     },
     // [identifiant Google Drive, texte alternatif, texte alternatif en anglais]. La première photo est la couverture.
     photos: [
-      ["1pjp5Mqgr6kOHl1Kof7MgaFtAho7qsfY9", "Invités sur le pont d'un yacht, expérience Orun au Grand Prix de Monaco", "Guests on the deck of a yacht, Orun experience at the Monaco Grand Prix"],
-      ["13W8E9FXBnPUOEcXuo-73Wx7JxWUt2e5J", "DJ aux platines Beluga, expérience Orun à Monaco", "DJ on the Beluga decks, Orun experience in Monaco"],
+      ["1pjp5Mqgr6kOHl1Kof7MgaFtAho7qsfY9", "Invités sur le pont d'un yacht, VIP Experience with Concerto au Grand Prix de Monaco", "Guests on the deck of a yacht, VIP Experience with Concerto at the Monaco Grand Prix"],
+      ["13W8E9FXBnPUOEcXuo-73Wx7JxWUt2e5J", "DJ aux platines Beluga, VIP Experience with Concerto à Monaco", "DJ on the Beluga decks, VIP Experience with Concerto in Monaco"],
       ["1y1bwHk4EnQKF-x_CA-3YHP39ytHJrArI", "Plage privée et parasols sur la Croisette, pendant le Festival de Cannes", "Private beach and parasols on the Croisette, during the Cannes Film Festival"],
       ["1WjybF4T9ByHi38z_CUuvuENF-upmJP_b", "Yachts et ponton dans la baie de Cannes pendant le Festival", "Yachts and pontoon in the bay of Cannes during the Festival"],
       ["1JbYB0x08cKvMYrK0MvBiZ5ArToK1bBei", "La Croisette et ses palmiers pendant le Festival de Cannes", "The Croisette and its palm trees during the Cannes Film Festival"],
@@ -330,7 +330,7 @@ const LEGENDES = {
     "Jubilé Robert Pirès",
   ],
   "monaco-culture": [
-    "Expérience Orun, Grand Prix de Monaco",
+    "VIP Experience with Concerto, Grand Prix de Monaco",
     "Beluga × Monaco",
     "Festival de Cannes",
     "Festival de Cannes",

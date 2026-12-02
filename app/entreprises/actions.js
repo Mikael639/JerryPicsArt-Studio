@@ -11,13 +11,13 @@ const MESSAGES = {
     invalidFields: "Veuillez corriger les champs signalés.",
     rateLimit: "Trop de tentatives. Veuillez réessayer dans quelques minutes.",
     sendError: `L'envoi est momentanément indisponible. Réessayez dans quelques minutes ou écrivez-moi à ${siteConfig.email}.`,
-    success: "C'est envoyé. Le dossier arrive dans votre boîte de réception d'ici quelques minutes (pensez à vérifier les indésirables).",
+    success: "Merci ! Le dossier est prêt ci-dessous, et une copie arrive par e-mail d'ici quelques minutes (pensez à vérifier les indésirables).",
   },
   en: {
     invalidFields: "Please check the highlighted fields.",
     rateLimit: "Too many attempts. Please try again in a few minutes.",
     sendError: `Sending is temporarily unavailable. Please try again in a few minutes or email me at ${siteConfig.email}.`,
-    success: "Sent. The deck will reach your inbox within a few minutes (please check your spam folder too).",
+    success: "Thank you! The deck is ready below, and a copy will reach your inbox within a few minutes (please check your spam folder too).",
   },
 };
 

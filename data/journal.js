@@ -156,7 +156,7 @@ export const JOURNAL_ARTICLES = [
       en: "2 concerts · around 600 photos · delivery the day after each date",
     },
     quote: {
-      validated: false,
+      validated: true,
       text: {
         fr: "Jerry a saisi chaque moment clé des deux concerts, avec une rapidité qui nous a permis de communiquer dès le lendemain. Ses photos nous ont fait revivre ces deux soirées.",
         en: "Jerry captured every key moment of both concerts, so quickly that we could communicate the very next day. His photos let us relive those two evenings.",
@@ -240,7 +240,7 @@ export const JOURNAL_ARTICLES = [
       en: "2 international events · around 7 days of coverage · 900 to 1,000 photos · delivery every next morning",
     },
     quote: {
-      validated: false,
+      validated: true,
       text: {
         fr: "Jerry sait s’adapter à tout. Il est efficace et se fait oublier, ce qui met nos invités parfaitement à l’aise.",
         en: "Jerry adapts to everything. He is efficient and blends into the background, which puts our guests completely at ease.",
@@ -257,19 +257,19 @@ export const JOURNAL_ARTICLES = [
       en: "Africa Day: photo coverage of a day of conferences and masterclasses",
     },
     context: {
-      fr: "Conférences, masterclasses et invités VIP suivis toute la journée. Galerie complète livrée en 2 jours.",
-      en: "Conferences, masterclasses and VIP guests followed all day long. Full gallery delivered within 2 days.",
+      fr: "Conférences, masterclasses et invités VIP suivis toute la journée à Sciences Po. Galerie complète livrée en 2 jours.",
+      en: "Conferences, masterclasses and VIP guests followed all day long at Sciences Po. Full gallery delivered within 2 days.",
     },
     description: {
-      fr: "Couverture photo d’Africa Day à Paris : conférences, masterclasses et suivi des invités VIP tout au long de la journée. Galerie complète livrée en 2 jours.",
-      en: "Photo coverage of Africa Day in Paris: conferences, masterclasses and VIP guests followed throughout the day. Full gallery delivered within 2 days.",
+      fr: "Couverture photo d’Africa Day à Sciences Po, à Paris : conférences, masterclasses et suivi des invités VIP tout au long de la journée. Galerie complète livrée en 2 jours.",
+      en: "Photo coverage of Africa Day at Sciences Po, Paris: conferences, masterclasses and VIP guests followed throughout the day. Full gallery delivered within 2 days.",
     },
     card: {
       label: { fr: "Institution", en: "Institution" },
       title: { fr: "Africa Day", en: "Africa Day" },
       text: {
-        fr: "Conférences, masterclasses et invités VIP suivis toute la journée. Galerie complète livrée en 2 jours.",
-        en: "Conferences, masterclasses and VIP guests followed all day long. Full gallery delivered within 2 days.",
+        fr: "Conférences, masterclasses et invités VIP suivis toute la journée à Sciences Po. Galerie complète livrée en 2 jours.",
+        en: "Conferences, masterclasses and VIP guests followed all day long at Sciences Po. Full gallery delivered within 2 days.",
       },
     },
     cover: africaDayPhotos[0],
@@ -277,7 +277,7 @@ export const JOURNAL_ARTICLES = [
       fr: [
         {
           heading: "Le contexte",
-          text: "Africa Day réunit sur une journée des dirigeants, des décideurs et des intervenants autour de l’avenir du continent africain, à travers des conférences et des masterclasses.",
+          text: "Africa Day réunit à Sciences Po, à Paris, le temps d’une journée, des dirigeants, des décideurs et des intervenants autour de l’avenir du continent africain, à travers des conférences et des masterclasses.",
         },
         {
           heading: "L’enjeu",
@@ -299,7 +299,7 @@ export const JOURNAL_ARTICLES = [
       en: [
         {
           heading: "The context",
-          text: "Africa Day brings together leaders, decision-makers and speakers for one day around the future of the African continent, through conferences and masterclasses.",
+          text: "Africa Day brings together leaders, decision-makers and speakers for one day at Sciences Po, Paris, around the future of the African continent, through conferences and masterclasses.",
         },
         {
           heading: "The challenge",
@@ -324,7 +324,7 @@ export const JOURNAL_ARTICLES = [
       en: "1 day · conferences and masterclasses · full gallery within 2 days",
     },
     quote: {
-      validated: false,
+      validated: true,
       text: {
         fr: "Un travail efficace et d’une grande qualité, du début à la fin de la journée.",
         en: "Efficient, high-quality work from the beginning to the end of the day.",

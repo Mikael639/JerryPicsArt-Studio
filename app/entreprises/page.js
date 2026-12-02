@@ -15,7 +15,7 @@ import JournalCards from "../../components/ui/JournalCards";
 import JsonLd from "../../components/JsonLd";
 import { loadUniversForPage } from "../../lib/loadUnivers";
 import { getVitrine } from "../../lib/vitrineContent";
-import { getCaseStudyCards } from "../../lib/journal";
+import { getCaseStudyCards, getCaseStudyQuote } from "../../lib/journal";
 import { getClients } from "../../lib/siteContent";
 import { imageObjectJsonLd, serviceOffersJsonLd } from "../../lib/structuredData";
 import { buildPageMetadata } from "../../lib/seo";
@@ -58,6 +58,7 @@ export default async function EntreprisesPage() {
   const [lang, clients, vitrine] = await Promise.all([getServerLang(), getClients(), getVitrine()]);
   const copy = PAGES_COPY.entreprises[lang] || PAGES_COPY.entreprises.fr;
   const univers = await loadUniversForPage("entreprises", lang);
+  const clientQuote = await getCaseStudyQuote("entreprises", lang);
   // Une photo choisie dans l'administration (Vitrine du site) reste prioritaire sur la couverture Decathlon.
   const chosen = vitrine.pages?.["entreprises:intro"];
   const cover = chosen
@@ -160,7 +161,7 @@ export default async function EntreprisesPage() {
             ))}
           </div>
 
-          {/* 7. Études de cas. 8. Témoignage client : ajouté quand une citation sera validée par le client. */}
+          {/* 7. Études de cas */}
           <JournalCards
             articles={await getCaseStudyCards("entreprises")}
             eyebrow={copy.casesEyebrow}
@@ -168,6 +169,9 @@ export default async function EntreprisesPage() {
             readLabel={copy.casesRead}
             headingId="etudes-de-cas"
           />
+
+          {/* 8. Témoignage client : première citation validée des études de cas (base de données). */}
+          {clientQuote ? <PullQuote text={clientQuote.text} author={clientQuote.author} /> : null}
 
           {/* 9. Tarifs */}
           <section className="mx-auto max-w-7xl space-y-8 px-4 md:px-8">
