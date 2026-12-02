@@ -17,6 +17,8 @@ export default function Footer({ collections = [] }) {
   const { lang, setLang } = useLanguage();
   if (pathname?.startsWith("/admin")) return null;
   const year = new Date().getFullYear();
+  // Sur la page Mariage, les couples écrivent à l'adresse dédiée.
+  const contactEmail = pathname === "/mariage" ? siteConfig.weddingEmail : siteConfig.email;
   const copy = UI_COPY[lang]?.footer || UI_COPY.fr.footer;
   const navLabels = NAV_LABELS[lang] || NAV_LABELS.fr;
 
@@ -77,8 +79,8 @@ export default function Footer({ collections = [] }) {
                 </li>
               ))}
               <li>
-                <a href={`mailto:${siteConfig.email}`} className="transition-colors hover:text-accent-soft">
-                  {siteConfig.email}
+                <a href={`mailto:${contactEmail}`} className="transition-colors hover:text-accent-soft">
+                  {contactEmail}
                 </a>
               </li>
             </ul>

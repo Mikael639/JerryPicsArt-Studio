@@ -4,12 +4,16 @@ import HomePageExperience from "../components/home/HomePageExperience";
 import { loadUniversCovers } from "../lib/loadUnivers";
 import { getPhotoObjectPosition } from "../lib/photoPresentation";
 import { getPublicPhotos } from "../lib/photoRepository";
-import { getSiteUrl, siteConfig, toAbsoluteUrl } from "../lib/siteConfig";
+import JsonLd from "../components/JsonLd";
+import { imageObjectJsonLd } from "../lib/structuredData";
 import { buildPageMetadata } from "../lib/seo";
 import { getStats, getTestimonials } from "../lib/siteContent";
 import { getLayout } from "../lib/layoutContent";
 import { getVitrine } from "../lib/vitrineContent";
-import { getHomeCopy } from "../lib/siteSettings";
+import { getAboutCopy, getHomeCopy } from "../lib/siteSettings";
+import { getMariagePhotos } from "../lib/mariagePhotos";
+import { pickHomeArticles } from "../lib/journal";
+import { HOME_PAGE_COPY } from "../lib/i18n";
 import { METADATA_COPY } from "../lib/i18n";
 import { getServerLang } from "../lib/serverLang";
 
@@ -23,6 +27,14 @@ export async function generateMetadata() {
     path: "/",
     lang,
   });
+}
+
+// Portrait de Jerry pour la section « À propos » : celui de la page À propos (modifiable dans l'administration).
+async function getAboutPortrait(lang) {
+  const { portraitPhoto } = await getAboutCopy();
+  const alt = (HOME_PAGE_COPY[lang] || HOME_PAGE_COPY.fr).aboutPortraitAlt;
+  if (!portraitPhoto) return null;
+  return typeof portraitPhoto === "string" ? { src: portraitPhoto, alt } : { alt, ...portraitPhoto };
 }
 
 const fallbackByCategory = {
@@ -117,42 +129,21 @@ export default async function HomePage() {
     signature: pickDoorPhoto(photos, "Fashion Week & Celebrities", usedIds),
     entreprises: pickDoorPhoto(photos, "Studio", usedIds),
   };
+  // Photo de la carte Mariage choisie par Jerry (data/mariagePhotos.mjs) : elle remplace la sélection automatique.
+  const weddingCard = getMariagePhotos("accueil", lang)[0];
+  if (weddingCard) {
+    doorPhotos.mariage = { id: weddingCard.id, src: weddingCard.src, alt: weddingCard.alt, objectPosition: "center center" };
+  }
   // Photo choisie dans l'administration (Vitrine du site) : elle remplace la sélection automatique.
   for (const [door, chosen] of Object.entries(vitrine.doors)) {
     doorPhotos[door] = { id: `vitrine-${door}`, src: chosen.src, alt: chosen.alt || doorPhotos[door]?.alt || "", objectPosition: "center center" };
   }
 
-  const jsonLd = [
-    {
-      "@context": "https://schema.org",
-      "@type": "WebSite",
-      name: siteConfig.name,
-      url: getSiteUrl(),
-      inLanguage: lang === "en" ? "en-US" : "fr-FR",
-      description: siteConfig.description,
-    },
-    {
-      "@context": "https://schema.org",
-      "@type": "ProfessionalService",
-      "@id": `${getSiteUrl()}/#studio`,
-      name: siteConfig.name,
-      url: getSiteUrl(),
-      description: siteConfig.description,
-      image: heroPhoto?.src?.startsWith("http") ? heroPhoto.src : toAbsoluteUrl(heroPhoto?.src || "/images/shot-01.svg"),
-      areaServed: ["Paris", "Île-de-France", "France"],
-      sameAs: siteConfig.socialLinks.map((link) => link.href),
-      knowsAbout: ["Photographie de mode", "Photographie de mariage", "Photographie d'événement"],
-    },
-  ];
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(jsonLd),
-        }}
-      />
+      {/* Photo d'ouverture : auteur et droits indiqués. Le reste (entreprise, fondateur) vient de la mise en page commune. */}
+      <JsonLd data={imageObjectJsonLd({ src: heroPhoto?.src, alt: heroPhoto?.alt, name: heroPhoto?.title })} />
       <HomePageExperience
         heroPhoto={heroPhoto}
         doorPhotos={doorPhotos}
@@ -163,6 +154,8 @@ export default async function HomePage() {
         stats={stats}
         testimonials={testimonials}
         siteText={await getHomeCopy()}
+        aboutPortrait={await getAboutPortrait(lang)}
+        journalArticles={pickHomeArticles()}
       />
     </>
   );

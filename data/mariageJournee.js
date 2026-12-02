@@ -14,6 +14,8 @@ export const MARIAGE_CHAPITRES = {
     { id: "92097168-b1ce-4bd9-8a1c-0b42ee88346b", width: 1024, height: 1536, alt: "Baiser des mariés, mains sur leurs visages, gros plan" },
     { id: "4a483654-d804-4a85-aef5-0a63fb673f8e", width: 1024, height: 1536, alt: "Mariés front contre front sous le voile" },
   ],
+  // Photos des traditions (dot, cérémonie coutumière) : à ajouter avec la sélection du Drive, dans l'administration.
+  traditions: [],
   portrait: [
     { id: "a3c1892b-45b9-44ff-a99f-ee47b609ad03", width: 1024, height: 1536, alt: "Mariés enlacés dans un jardin, voile en mouvement" },
     { id: "7c776f0f-51d8-43bd-894e-99b4f3fff807", width: 1024, height: 683, alt: "Mariés sur un pont blanc dans un parc, en noir et blanc" },
@@ -25,11 +27,8 @@ export const MARIAGE_CHAPITRES = {
   cocktail: [
     { id: "e95dc8b3-650d-455e-b510-e6dff148b82a", width: 1024, height: 1536, alt: "Mariés sur un balcon intérieur sous un lustre" },
     { id: "2337361b-cf43-428e-a3f6-14a441693f0e", width: 1024, height: 683, alt: "Mariés dans un couloir aux cadres photo, en noir et blanc" },
-    { id: "128c276f-2548-4d3e-a67b-164b21d2ae26", width: 2000, height: 1333, alt: "Tables de réception dressées sous la verrière, avec vue panoramique" },
-    { id: "18f4dbfa-00a6-40ba-aef0-b0a170f26ffe", width: 2000, height: 1333, alt: "Table de réception élégante avant l'arrivée des invités" },
   ],
   soiree: [
     { id: "a335b25c-19aa-40c3-8e03-d97505a4bf4d", width: 1024, height: 1536, alt: "Silhouette des mariés devant un halo de lumière, soirée" },
-    { id: "4e643a38-b900-4a5a-9eb6-b9c0e31e00d5", width: 2000, height: 1333, alt: "Salle de réception aux tables rondes, avec vue sur Paris" },
   ],
 };

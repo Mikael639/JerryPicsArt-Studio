@@ -172,7 +172,7 @@ export default function Universe({ univers, number = 1, priority = false, exclud
           className={`order-1 space-y-3 ${verticalCover ? "md:col-start-1 md:row-start-1 md:self-end md:pb-6" : "md:order-1"}`}
         >
           <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-ink/45 md:text-[12px]">
-            {pad(number)} — {localize(univers.court, lang)}
+            {pad(number)} · {localize(univers.court, lang)}
           </p>
           <h2 id={`${univers.slug}-titre`} className="font-serif text-3xl leading-[1] tracking-[-0.03em] md:text-5xl">
             {titre}

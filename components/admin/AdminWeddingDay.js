@@ -11,6 +11,7 @@ import Picker, { buttonClass, Thumb } from "./AdminPhotoPicker";
 const CHAPTERS = [
   { key: "preparatifs", heure: "9 h", titre: "Les préparatifs" },
   { key: "ceremonie", heure: "14 h", titre: "La cérémonie" },
+  { key: "traditions", heure: "Vos traditions", titre: "La dot et la cérémonie coutumière" },
   { key: "portrait", heure: "16 h", titre: "Le portrait" },
   { key: "cocktail", heure: "18 h", titre: "Le cocktail" },
   { key: "soiree", heure: "22 h", titre: "La soirée" },
