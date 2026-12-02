@@ -33,7 +33,7 @@ export default async function sitemap() {
       changeFrequency: "monthly",
       priority: 0.6,
     })),
-    ...getAllJournalArticles().map((article) => ({
+    ...(await getAllJournalArticles()).map((article) => ({
       href: `/journal/${article.slug}`,
       changeFrequency: "yearly",
       priority: 0.6,

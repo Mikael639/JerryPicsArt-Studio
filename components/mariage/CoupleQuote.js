@@ -1,19 +1,27 @@
 import Image from "next/image";
 import Reveal from "../ui/Reveal";
 
-// « La parole d'un couple » : un seul témoignage en très grand, comme une citation pleine page de magazine,
-// avec la photo du couple si elle est prête. N'affiche rien sans témoignage (pas de texte inventé).
-export default function CoupleQuote({ item, photo }) {
-  if (!item?.texte) return null;
+// « Ils racontent » : le premier témoignage en très grand, comme une citation pleine page de magazine, avec la
+// photo du couple si elle est prête ; les suivants en dessous, dans la mise en forme de la citation de Jerry.
+// Prénoms seulement. N'affiche rien sans témoignage (pas de texte inventé).
+export default function CoupleQuote({ items = [], photo, title }) {
+  const quotes = items.filter((item) => item?.texte && item?.auteur);
+  if (!quotes.length) return null;
+  const [main, ...others] = quotes;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 md:px-8" aria-label={item.auteur}>
+    <section className="mx-auto max-w-7xl px-4 md:px-8" aria-labelledby="ils-racontent">
+      {title ? (
+        <p id="ils-racontent" className="mb-8 text-[11px] font-bold uppercase tracking-[0.32em] text-ink/55 md:mb-10">
+          {title}
+        </p>
+      ) : null}
       <div className={`grid items-center gap-10 ${photo ? "lg:grid-cols-[7fr_5fr] lg:gap-16" : ""}`}>
         <Reveal as="figure" className={photo ? "" : "mx-auto max-w-5xl text-center"}>
           <blockquote className="font-serif text-3xl leading-[1.12] tracking-[-0.02em] md:text-5xl md:leading-[1.08]">
-            « {item.texte} »
+            « {main.texte} »
           </blockquote>
-          <figcaption className="mt-6 text-[11px] font-bold uppercase tracking-[0.24em] text-ink/55">{item.auteur}</figcaption>
+          <figcaption className="mt-6 text-[11px] font-bold uppercase tracking-[0.24em] text-ink/55">{main.auteur}</figcaption>
         </Reveal>
         {photo ? (
           <Reveal delay={0.08}>
@@ -30,6 +38,14 @@ export default function CoupleQuote({ item, photo }) {
           </Reveal>
         ) : null}
       </div>
+      {others.map((item) => (
+        <Reveal as="figure" key={item.auteur} className="mx-auto mt-16 max-w-5xl text-left md:mt-24 md:text-center">
+          <blockquote className="font-serif text-[25px] leading-[1.2] tracking-[-0.01em] md:text-[38px] md:leading-[1.15]">
+            « {item.texte} »
+          </blockquote>
+          <figcaption className="mt-5 text-[11px] font-bold uppercase tracking-[0.26em] text-ink/55">{item.auteur}</figcaption>
+        </Reveal>
+      ))}
     </section>
   );
 }

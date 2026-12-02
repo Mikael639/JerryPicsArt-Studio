@@ -5,16 +5,24 @@ import PullQuote from "../../components/ui/PullQuote";
 import ArticleEnd from "../../components/ui/ArticleEnd";
 import OfferCards from "../../components/ui/OfferCards";
 import Faq from "../../components/ui/Faq";
+import Steps from "../../components/ui/Steps";
 import ContactBlock from "../../components/ui/ContactBlock";
 import DarkChapter from "../../components/ui/DarkChapter";
 import Reveal from "../../components/ui/Reveal";
+import JournalCards from "../../components/ui/JournalCards";
+import JsonLd from "../../components/JsonLd";
 import { loadUniversForPage } from "../../lib/loadUnivers";
-import { showPlaceholders } from "../../data/placeholders";
-import { getIntroPhotos } from "../../lib/introPhotos";
+import { getUniversPhoto } from "../../data/univers";
+import { getVitrine } from "../../lib/vitrineContent";
+import { getCaseStudyCards } from "../../lib/journal";
 import { getClients } from "../../lib/siteContent";
+import { imageObjectJsonLd, serviceOffersJsonLd } from "../../lib/structuredData";
 import { buildPageMetadata } from "../../lib/seo";
 import { METADATA_COPY, PAGES_COPY } from "../../lib/i18n";
 import { getServerLang } from "../../lib/serverLang";
+
+// Couverture par défaut : le concert de Fally Ipupa au Stade de France (flammes sur scène), portfolio « Scènes ».
+const COVER_PHOTO_ID = "1OtubjvA2ECnHOVJhAzHN6zIayOR-doYS";
 
 export async function generateMetadata() {
   const lang = await getServerLang();
@@ -25,96 +33,135 @@ export async function generateMetadata() {
     description: copy.description,
     path: "/evenements",
     lang,
+    image: getUniversPhoto(COVER_PHOTO_ID)?.src,
   });
 }
 
+const quoteHref = "/contact?type=evenement";
+
 export default async function EvenementsPage() {
-  const [lang, clients] = await Promise.all([getServerLang(), getClients()]);
+  const [lang, clients, vitrine] = await Promise.all([getServerLang(), getClients(), getVitrine()]);
   const copy = PAGES_COPY.evenements[lang] || PAGES_COPY.evenements.fr;
-  const univers = await loadUniversForPage("evenements");
-  const introPhoto = (await getIntroPhotos())["/evenements"] || univers[0]?.images?.[0] || null;
+  const univers = await loadUniversForPage("evenements", lang);
+
+  // Une photo choisie dans l'administration (Vitrine du site) reste prioritaire sur le concert de Fally Ipupa.
+  const chosen = vitrine.pages?.["evenements:intro"];
+  const fally =
+    univers.flatMap((item) => item.images).find((image) => image.id === COVER_PHOTO_ID) || getUniversPhoto(COVER_PHOTO_ID, lang);
+  const cover = chosen
+    ? { src: chosen.src, alt: chosen.alt || fally?.alt || "", objectPosition: "center center" }
+    : fally
+      ? { src: fally.src, alt: fally.alt, objectPosition: "center center" }
+      : univers[0]?.images?.[0] || null;
+
+  const jsonLd = [
+    serviceOffersJsonLd({
+      name: copy.title,
+      serviceType: "Photographie d'événement",
+      description: `${copy.lead} ${copy.bridge}`,
+      path: "/evenements",
+      offers: copy.offers,
+      lang,
+    }),
+    imageObjectJsonLd({ src: cover?.src, alt: cover?.alt }),
+  ];
 
   return (
     <div className="page-shell space-y-16 md:space-y-24">
-      <PageIntro
-        eyebrow={copy.eyebrow}
-        title={copy.title}
-        lead={copy.lead}
-        bridge={copy.bridge}
-        image={introPhoto}
-      />
+      <JsonLd data={jsonLd} />
 
-      <ClientsBand title={copy.clientsTitle} items={clients} />
+      {/* Partie claire : son propre fond clair, pour rester lisible quand le fond de la page passe au noir. */}
+      <div className="space-y-16 bg-paper md:space-y-24">
+        {/* 1. Couverture : deux boutons, le devis et les réalisations. */}
+        <PageIntro
+          eyebrow={copy.eyebrow}
+          title={copy.title}
+          lead={copy.lead}
+          bridge={copy.bridge}
+          cta={{ href: quoteHref, label: copy.ctaLabel, event: "devis_evenement" }}
+          secondary={{ href: "#realisations", label: copy.worksLabel }}
+          image={cover}
+        />
 
-      <ContactBlock
-        title={copy.contactTitle}
-        text={copy.contactText}
-        label={copy.contactLabel}
-        href="/contact?type=evenement"
-        event="devis_evenement_final"
-        tone="light"
-      />
+        {/* 2. Logos clients */}
+        <ClientsBand title={copy.clientsTitle} items={clients} />
 
-      <section className="mx-auto max-w-7xl px-4 md:px-8">
-        <Reveal className="space-y-6">
-          <h2 className="font-serif text-3xl tracking-tight md:text-4xl">{copy.coveredTitle}</h2>
-          {/* Grille rangée : 2 colonnes sur téléphone (le dernier élément, seul, prend toute la largeur),
-              3 puis 2 cartes sur tablette, les 5 en ligne seulement sur grand écran. */}
-          <ul className="grid grid-cols-2 gap-3 md:grid-cols-6 md:gap-4 xl:grid-cols-5">
-            {copy.covered.map((item, index) => (
-              <li
-                key={item}
-                className="flex min-h-24 flex-col justify-between gap-4 rounded-inset border border-line/20 bg-white/60 p-4 last:odd:col-span-2 md:col-span-2 md:min-h-32 md:p-5 md:nth-[n+4]:col-span-3 md:last:odd:col-span-3 xl:col-span-1 xl:nth-[n+4]:col-span-1 xl:last:odd:col-span-1"
-              >
-                <span className="text-[11px] font-bold tracking-[0.24em] text-accent">{String(index + 1).padStart(2, "0")}</span>
-                <span className="font-serif text-xl leading-tight md:text-2xl">{item}</span>
-              </li>
+        {/* 3. Pour qui : trois colonnes à la place des anciennes pastilles « Événements couverts ». */}
+        <section className="mx-auto max-w-7xl space-y-8 px-4 md:px-8" aria-labelledby="pour-qui">
+          <Reveal>
+            <h2 id="pour-qui" className="font-serif text-4xl leading-[0.96] tracking-[-0.04em] md:text-5xl">
+              {copy.audienceTitle}
+            </h2>
+          </Reveal>
+          <ul className="grid gap-5 md:grid-cols-3">
+            {copy.audiences.map((item, index) => (
+              <Reveal as="li" key={item.titre} delay={index * 0.08} className="rounded-card border border-line/15 bg-white/60 p-7 md:p-8">
+                <h3 className="font-serif text-2xl tracking-tight md:text-3xl">{item.titre}</h3>
+                <p className="mt-4 text-base leading-relaxed text-ink/70">{item.texte}</p>
+              </Reveal>
             ))}
           </ul>
-        </Reveal>
-      </section>
+        </section>
+      </div>
 
-      {/* La barre d'ancres et tous les univers partagent ce bloc : sur téléphone, la barre reste collée
-          jusqu'au dernier univers, y compris dans la partie sombre. */}
-      <div>
+      {/* 4. Portfolios. La barre d'ancres et tous les univers partagent ce bloc : sur téléphone, la barre reste
+          collée jusqu'au dernier univers, y compris dans la partie sombre. */}
+      <div id="realisations" className="scroll-mt-24">
         <UniverseNav items={univers} />
-        <div className="mt-12 space-y-20 md:mt-16 md:space-y-28">
+        <div className="mt-12 space-y-20 bg-paper md:mt-16 md:space-y-28">
           {univers.slice(0, 2).map((item, index) => (
             <Universe key={item.slug} univers={item} number={index + 1} priority={index === 0} />
           ))}
         </div>
 
-        {/* Passage en mode sombre au milieu de la page : le dernier univers, l'offre et le contact. */}
+        {/* Passage en mode sombre au milieu de la page : la citation, le dernier univers, puis les informations pratiques. */}
         <DarkChapter className="mt-16 md:mt-24">
           <div className="space-y-20 md:space-y-28">
+            {/* 5. Citation de Jerry */}
             <PullQuote text={copy.quote} />
             {univers.slice(2).map((item, index) => (
               <Universe key={item.slug} univers={item} number={index + 3} />
             ))}
           </div>
 
+          {/* 6. Études de cas */}
+          <JournalCards
+            articles={await getCaseStudyCards("evenements")}
+            eyebrow={copy.casesEyebrow}
+            title={copy.casesTitle}
+            readLabel={copy.casesRead}
+            headingId="etudes-de-cas"
+            columns={2}
+          />
+
+          {/* 7. Comment ça se passe */}
+          <section className="mx-auto max-w-7xl space-y-8 px-4 md:px-8">
+            <Reveal>
+              <h2 className="font-serif text-4xl leading-[0.96] tracking-[-0.04em] md:text-5xl">{copy.processTitle}</h2>
+            </Reveal>
+            <Steps steps={copy.steps} />
+          </section>
+
+          {/* 8. Tarifs : les mêmes formules que la page Entreprises. */}
           <section className="mx-auto max-w-7xl space-y-8 px-4 md:px-8">
             <Reveal>
               <h2 className="font-serif text-4xl leading-[0.96] tracking-[-0.04em] md:text-5xl">{copy.offerTitle}</h2>
             </Reveal>
-            <OfferCards offers={copy.offers} columns="md:grid-cols-2" />
-            <div className="grid gap-3 md:grid-cols-2">
-              {copy.options.map((option) => (
-                <div key={option.titre} className="flex items-center justify-between gap-4 rounded-inset border border-line/15 bg-white/50 px-6 py-4">
-                  <span className="font-serif text-xl">
-                    {copy.optionPrefix} {option.titre}
-                  </span>
-                  <span className="font-serif text-2xl">{option.prix}</span>
-                </div>
-              ))}
-            </div>
-            <p className="text-base text-ink/65">
-              {copy.deliveryNote}
-              {showPlaceholders ? <span className="ml-2 text-accent">[À FOURNIR : confirmer le délai de livraison complète]</span> : null}
-            </p>
+            <OfferCards offers={copy.offers} featuredFirstOnMobile />
+            <p className="text-base leading-relaxed text-ink/70">{copy.pricingNote}</p>
           </section>
 
+          {/* 9. Questions fréquentes (avec données structurées FAQPage) */}
           <Faq items={copy.faq} title={copy.faqTitle} />
+
+          {/* 10. Parlons de votre événement : en toute fin de page. */}
+          <ContactBlock
+            title={copy.contactTitle}
+            text={copy.contactText}
+            label={copy.contactLabel}
+            href={quoteHref}
+            event="devis_evenement_final"
+          />
 
           <ArticleEnd />
         </DarkChapter>

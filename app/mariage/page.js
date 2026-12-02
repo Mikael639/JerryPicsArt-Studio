@@ -10,13 +10,13 @@ import WeddingDay from "../../components/ui/WeddingDay";
 import ArticleEnd from "../../components/ui/ArticleEnd";
 import StickyDateButton from "../../components/mariage/StickyDateButton";
 import CoupleQuote from "../../components/mariage/CoupleQuote";
+import { getTestimonials, localizeTestimonials } from "../../lib/siteContent";
 import JournalCards from "../../components/ui/JournalCards";
 import JsonLd from "../../components/JsonLd";
 import { imageObjectJsonLd, serviceOffersJsonLd } from "../../lib/structuredData";
 import { MARIAGE_CHAPITRES } from "../../data/mariageJournee";
 import { showPlaceholders } from "../../data/placeholders";
 import { getPublicPhotos } from "../../lib/photoRepository";
-import { getTestimonials } from "../../lib/siteContent";
 import { getAboutCopy } from "../../lib/siteSettings";
 import { getVitrine } from "../../lib/vitrineContent";
 import { getMariagePhotos } from "../../lib/mariagePhotos";
@@ -41,12 +41,17 @@ export async function generateMetadata() {
 const OPENING_PHOTO_ID = "a3c1892b-45b9-44ff-a99f-ee47b609ad03";
 
 export default async function MariagePage() {
-  const [photos, testimonials, lang, aboutCopy] = await Promise.all([
+  const [photos, lang, aboutCopy, testimonials] = await Promise.all([
     getPublicPhotos({ category: "Fashion Wedding" }).catch(() => []),
-    getTestimonials(),
     getServerLang(),
     getAboutCopy(),
+    getTestimonials().catch(() => []),
   ]);
+  // Témoignages des couples : base de données (administration > Avis, prestation « Mariage »).
+  const weddingTestimonials = localizeTestimonials(
+    testimonials.filter((item) => item.prestation === "mariage"),
+    lang
+  );
   const copy = PAGES_COPY.mariage[lang] || PAGES_COPY.mariage.fr;
 
   // Les photos du récit : celles de data/mariageJournee.js encore publiées, avec leur source actuelle.
@@ -89,60 +94,61 @@ export default async function MariagePage() {
   return (
     <div className="page-shell space-y-16 md:space-y-24">
       <JsonLd data={jsonLd} />
-      {/* Ouverture : une photo, une phrase, un bouton, le tout visible sans défiler sur téléphone. */}
-      <section className="mx-auto max-w-7xl px-4 pt-6 md:px-8 md:pt-10">
-        <h1 className="sr-only">{copy.title}</h1>
-        {opening ? (
-          <div className="relative h-[56svh] overflow-hidden rounded-[0.8rem] bg-ink/5 md:h-[72svh]">
-            <Image
-              src={opening.src}
-              alt={selectedOpening ? selectedOpening.alt : "Mariés enlacés dans un jardin, voile en mouvement"}
-              fill
-              priority
-              sizes="(max-width: 1280px) 100vw, 1200px"
-              quality={75}
-              className="object-cover object-[50%_32%]"
-            />
+      {/* Partie claire : son propre fond clair, pour rester lisible quand le fond de la page passe au noir
+          (chapitre sombre plus bas, ou capture de la page entière). */}
+      <div className="space-y-16 bg-paper md:space-y-24">
+        {/* Ouverture : une photo, une phrase, un bouton, le tout visible sans défiler sur téléphone. */}
+        <section className="mx-auto max-w-7xl px-4 pt-6 md:px-8 md:pt-10">
+          <h1 className="sr-only">{copy.title}</h1>
+          {opening ? (
+            <div className="relative h-[56svh] overflow-hidden rounded-[0.8rem] bg-ink/5 md:h-[72svh]">
+              <Image
+                src={opening.src}
+                alt={selectedOpening ? selectedOpening.alt : "Mariés enlacés dans un jardin, voile en mouvement"}
+                fill
+                priority
+                sizes="(max-width: 1280px) 100vw, 1200px"
+                quality={75}
+                className="object-cover object-[50%_32%]"
+              />
+            </div>
+          ) : null}
+          <div className="mt-6 flex flex-col gap-5 md:mt-8 md:flex-row md:items-end md:justify-between">
+            <p className="max-w-3xl font-serif text-3xl leading-[1.05] tracking-[-0.03em] md:text-5xl">{copy.lead}</p>
+            <TrackedLink
+              href={dateHref}
+              event="verifier_ma_date"
+              className="inline-block self-start rounded-full bg-ink px-8 py-4 text-[13px] font-bold uppercase tracking-[0.2em] text-paper transition-colors hover:bg-accent"
+            >
+              {copy.ctaLabel}
+            </TrackedLink>
           </div>
-        ) : null}
-        <div className="mt-6 flex flex-col gap-5 md:mt-8 md:flex-row md:items-end md:justify-between">
-          <p className="max-w-3xl font-serif text-3xl leading-[1.05] tracking-[-0.03em] md:text-5xl">{copy.lead}</p>
-          <TrackedLink
-            href={dateHref}
-            event="verifier_ma_date"
-            className="inline-block self-start rounded-full bg-ink px-8 py-4 text-[13px] font-bold uppercase tracking-[0.2em] text-paper transition-colors hover:bg-accent"
-          >
-            {copy.ctaLabel}
-          </TrackedLink>
-        </div>
-      </section>
+        </section>
 
-      {/* Introduction : le chapeau de l'article, puis trois inquiétudes courantes et leur réponse. */}
-      <section className="mx-auto max-w-5xl px-4 text-center md:px-8" aria-label={copy.eyebrow}>
-        <Reveal>
-          <p className="font-serif text-2xl leading-[1.25] tracking-[-0.02em] md:text-4xl md:leading-[1.2]">{copy.introLead}</p>
-        </Reveal>
-        <ul className="mt-10 grid gap-8 text-left md:mt-14 md:grid-cols-3 md:gap-10">
-          {copy.introPoints.map((point, index) => (
-            <Reveal as="li" key={point.question} delay={index * 0.08} className="border-t border-line/16 pt-5">
-              <p className="font-serif text-xl leading-snug">{point.question}</p>
-              <p className="mt-2 text-base leading-relaxed text-ink/70">{point.reponse}</p>
-            </Reveal>
-          ))}
-        </ul>
-      </section>
+        {/* Introduction : le chapeau de l'article, puis trois inquiétudes courantes et leur réponse. */}
+        <section className="mx-auto max-w-5xl px-4 text-center md:px-8" aria-label={copy.eyebrow}>
+          <Reveal>
+            <p className="font-serif text-2xl leading-[1.25] tracking-[-0.02em] md:text-4xl md:leading-[1.2]">{copy.introLead}</p>
+          </Reveal>
+          <ul className="mt-10 grid gap-8 text-left md:mt-14 md:grid-cols-3 md:gap-10">
+            {copy.introPoints.map((point, index) => (
+              <Reveal as="li" key={point.question} delay={index * 0.08} className="border-t border-line/16 pt-5">
+                <p className="font-serif text-xl leading-snug">{point.question}</p>
+                <p className="mt-2 text-base leading-relaxed text-ink/70">{point.reponse}</p>
+              </Reveal>
+            ))}
+          </ul>
+        </section>
 
-      <WeddingDay chapters={chapters.slice(0, 4)} quote={copy.quote} priority />
+        <WeddingDay chapters={chapters.slice(0, 4)} quote={copy.quote} priority />
+      </div>
 
       {/* Le mode sombre commence au milieu de la page, avec le cocktail et la soirée. */}
       <DarkChapter>
         <WeddingDay chapters={chapters.slice(4)} quote={copy.quote} quoteBefore />
 
-        {/* La parole d'un couple : s'affiche dès qu'un avis « mariage » est enregistré (administration > Avis). */}
-        <CoupleQuote
-          item={testimonials.find((item) => item.prestation === "mariage")}
-          photo={getMariagePhotos("parole", lang)[0]}
-        />
+        {/* « Ils racontent » : témoignages validés par écrit par les couples (textes dans lib/i18n.js). */}
+        <CoupleQuote items={weddingTestimonials} title={copy.testimonialsTitle} photo={getMariagePhotos("parole", lang)[0]} />
 
         <section className="mx-auto max-w-7xl px-4 md:px-8" aria-labelledby="regard-de-mode">
           <div className="grid items-center gap-10 lg:grid-cols-[7fr_5fr] lg:gap-16">
@@ -197,7 +203,7 @@ export default async function MariagePage() {
 
         {/* Histoires de mariages : trois articles du Journal. Rien tant qu'il n'y en a pas. */}
         <JournalCards
-          articles={pickWeddingArticles()}
+          articles={await pickWeddingArticles()}
           eyebrow={copy.storiesEyebrow}
           title={copy.storiesTitle}
           readLabel={copy.storiesRead}

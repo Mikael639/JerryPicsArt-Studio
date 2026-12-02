@@ -53,9 +53,31 @@ function goToUniverse(event, slug, setActiveSlug) {
 }
 
 // Sommaire numéroté des univers de la page, collant sur téléphone (sous l'en-tête). L'univers lu est souligné.
+// Une fois le dernier univers passé, il s'efface sur téléphone pour ne pas couvrir la suite de la page.
 export function UniverseNav({ items }) {
   const { lang } = useLanguage();
   const [activeSlug, setActiveSlug] = useState("");
+  const [pastLast, setPastLast] = useState(false);
+
+  useEffect(() => {
+    const last = document.getElementById(items[items.length - 1]?.slug);
+    if (!last) return undefined;
+    let frame = 0;
+    const check = () => {
+      frame = 0;
+      // 140 px : hauteur de l'en-tête et du sommaire réunis.
+      setPastLast(last.getBoundingClientRect().bottom < 140);
+    };
+    const onScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(check);
+    };
+    check();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, [items]);
 
   useEffect(() => {
     const sections = items.map((item) => document.getElementById(item.slug)).filter(Boolean);
@@ -77,7 +99,9 @@ export function UniverseNav({ items }) {
   return (
     <nav
       aria-label={lang === "en" ? "Contents" : "Sommaire"}
-      className="universe-nav sticky top-[73px] z-30 border-b transition-colors duration-700 border-line/12 bg-paper/92 backdrop-blur-md md:static md:border-b-0 md:bg-transparent md:backdrop-blur-none"
+      className={`universe-nav sticky top-[73px] z-30 border-b transition-[background-color,border-color,opacity,visibility] duration-500 border-line/12 ${
+        pastLast ? "max-md:invisible max-md:opacity-0" : ""
+      } bg-paper/92 backdrop-blur-md md:static md:border-b-0 md:bg-transparent md:backdrop-blur-none`}
     >
       <ul className="no-scrollbar mx-auto flex max-w-7xl items-stretch gap-2 overflow-x-auto px-4 py-2 md:grid md:grid-flow-col md:auto-cols-fr md:gap-4 md:overflow-visible md:px-8 md:py-0">
         {items.map((item, index) => {
@@ -95,7 +119,7 @@ export function UniverseNav({ items }) {
               >
                 {cover ? (
                   <span className="relative h-10 w-8 shrink-0 overflow-hidden rounded-[0.4rem] bg-ink/10 md:h-16 md:w-12">
-                    <Image src={cover.src} alt="" fill sizes="48px" quality={75} className="object-cover" />
+                    <Image src={cover.src} alt={cover.alt || ""} fill sizes="48px" quality={75} className="object-cover" />
                   </span>
                 ) : null}
                 <span className="min-w-0">

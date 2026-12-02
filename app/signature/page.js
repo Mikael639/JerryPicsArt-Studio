@@ -28,9 +28,9 @@ export async function generateMetadata() {
 export default async function SignaturePage() {
   const lang = await getServerLang();
   const copy = PAGES_COPY.signature[lang] || PAGES_COPY.signature.fr;
-  const univers = await loadUniversForPage("signature");
+  const univers = await loadUniversForPage("signature", lang);
   // Double page : vue aérienne du Grand Prix de Monaco, retirée de son univers pour ne pas apparaître deux fois.
-  const doublePage = getUniversPhoto("15HW6cU7mSmgJ4kpCIZxZsK3zpCkcpVWn");
+  const doublePage = getUniversPhoto("15HW6cU7mSmgJ4kpCIZxZsK3zpCkcpVWn", lang);
   const introPhoto = (await getIntroPhotos())["/signature"] || univers[0]?.images?.[0] || null;
 
   return (

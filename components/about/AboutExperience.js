@@ -76,7 +76,7 @@ export default function AboutExperience({ aboutCopy = defaultAboutCopy, stats = 
   } = localizedAboutCopy;
 
   const portrait = typeof portraitPhoto === "string" ? { src: portraitPhoto, alt: "Portrait JerryPicsArt" } : portraitPhoto;
-  const profile = typeof profilePhoto === "string" ? { src: profilePhoto, alt: "Portrait de JerryPicsArt" } : profilePhoto;
+  const profile = typeof profilePhoto === "string" ? { src: profilePhoto, alt: "Portrait de Jerry Matat, photographe JerryPicsArt" } : profilePhoto;
 
   return (
     <div data-page="about" className="page-shell mx-auto space-y-20 bg-paper pb-20 text-ink md:space-y-32">
@@ -85,7 +85,7 @@ export default function AboutExperience({ aboutCopy = defaultAboutCopy, stats = 
           {/* La photo passe avant le texte : au-dessus sur téléphone, à gauche sur grand écran. */}
           <motion.div className="order-2 space-y-8 pb-2" {...getRevealProps(reduceMotion)}>
             <p className="text-[11px] font-medium uppercase tracking-[0.34em] text-ink/50">
-              {pageCopy.eyebrowPrefix} {siteConfig.legalName}
+              {pageCopy.eyebrowPrefix} {siteConfig.publicName}
             </p>
             <h1 className="max-w-4xl font-serif text-5xl leading-[0.92] tracking-[-0.05em] md:text-7xl xl:text-8xl text-ink">
               {headline}

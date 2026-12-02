@@ -541,7 +541,12 @@ export default function HomePageExperience({
       <StatsSection reduceMotion={reduceMotion} items={stats} />
 
       {/* « Ils racontent » : les témoignages réels s'affichent dès qu'il y en a (administration > Avis). */}
-      <Testimonials items={testimonials} limit={3} tone="dark" title={copy.testimonialsTitle} />
+      <Testimonials
+        items={testimonials || []}
+        limit={3}
+        tone="dark"
+        title={copy.testimonialsTitle}
+      />
 
       <section
         data-cursor-surface="dark"
