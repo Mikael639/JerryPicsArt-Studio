@@ -270,6 +270,37 @@ export default function ContactForm({ type = "" }) {
           {config.fields.map((field) => {
             const fieldLabel = copy.fieldLabels[field.name] || field.label;
             const fieldPlaceholder = copy.fieldPlaceholders[field.name] || field.placeholder;
+            if (field.kind === "checkboxes") {
+              const error = errors[field.name];
+              const hintId = `${field.name}-hint`;
+              const errorId = `${field.name}-error`;
+              return (
+                <fieldset
+                  key={`${selectedType}-${field.name}`}
+                  aria-describedby={error ? `${hintId} ${errorId}` : hintId}
+                  className="space-y-2 md:col-span-2"
+                >
+                  <legend className="text-[11px] uppercase tracking-[0.2em] text-ink/58">{fieldLabel}</legend>
+                  <p id={hintId} className="text-xs text-ink/65">{copy.weddingHighlightsHint}</p>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {field.options.map((option) => (
+                      <label key={option} className="flex items-center gap-2 rounded-xl border border-line/18 bg-paper/88 px-3 py-2 text-sm text-ink/80">
+                        <input
+                          type="checkbox"
+                          name={`extra_${field.name}`}
+                          value={option}
+                          aria-invalid={Boolean(error)}
+                          className="h-4 w-4 shrink-0 accent-[var(--accent)]"
+                        />
+                        {copy.optionTranslations[option] || option}
+                      </label>
+                    ))}
+                  </div>
+                  {error ? <div id={errorId}><FieldError message={error} /></div> : null}
+                </fieldset>
+              );
+            }
+
             return field.kind === "select" ? (
               <div key={`${selectedType}-${field.name}`}>
                 <CustomSelect

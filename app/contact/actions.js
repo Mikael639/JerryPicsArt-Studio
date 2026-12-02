@@ -60,7 +60,8 @@ export async function submitContactForm(_previousState, formData) {
   const quoteType = getQuoteType(getStringValue(formData, "type"));
   const extra = {};
   for (const field of quoteType?.fields || []) {
-    extra[field.name] = getStringValue(formData, `extra_${field.name}`);
+    const key = `extra_${field.name}`;
+    extra[field.name] = field.kind === "checkboxes" ? formData.getAll(key) : getStringValue(formData, key);
   }
 
   const validation = validateContactInput({
