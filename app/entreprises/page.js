@@ -57,7 +57,7 @@ function PointList({ items }) {
 export default async function EntreprisesPage() {
   const [lang, clients, vitrine] = await Promise.all([getServerLang(), getClients(), getVitrine()]);
   const copy = PAGES_COPY.entreprises[lang] || PAGES_COPY.entreprises.fr;
-  const univers = await loadUniversForPage("entreprises");
+  const univers = await loadUniversForPage("entreprises", lang);
   // Une photo choisie dans l'administration (Vitrine du site) reste prioritaire sur la couverture Decathlon.
   const chosen = vitrine.pages?.["entreprises:intro"];
   const cover = chosen
@@ -174,7 +174,7 @@ export default async function EntreprisesPage() {
             <Reveal>
               <h2 className="font-serif text-4xl leading-[0.96] tracking-[-0.04em] md:text-5xl">{copy.pricingTitle}</h2>
             </Reveal>
-            <OfferCards offers={copy.pricing} />
+            <OfferCards offers={copy.pricing} featuredFirstOnMobile />
             <div className="space-y-3 text-base leading-relaxed text-ink/70">
               <p>{copy.pricingNote}</p>
               <p>

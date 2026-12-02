@@ -42,12 +42,12 @@ const quoteHref = "/contact?type=evenement";
 export default async function EvenementsPage() {
   const [lang, clients, vitrine] = await Promise.all([getServerLang(), getClients(), getVitrine()]);
   const copy = PAGES_COPY.evenements[lang] || PAGES_COPY.evenements.fr;
-  const univers = await loadUniversForPage("evenements");
+  const univers = await loadUniversForPage("evenements", lang);
 
   // Une photo choisie dans l'administration (Vitrine du site) reste prioritaire sur le concert de Fally Ipupa.
   const chosen = vitrine.pages?.["evenements:intro"];
   const fally =
-    univers.flatMap((item) => item.images).find((image) => image.id === COVER_PHOTO_ID) || getUniversPhoto(COVER_PHOTO_ID);
+    univers.flatMap((item) => item.images).find((image) => image.id === COVER_PHOTO_ID) || getUniversPhoto(COVER_PHOTO_ID, lang);
   const cover = chosen
     ? { src: chosen.src, alt: chosen.alt || fally?.alt || "", objectPosition: "center center" }
     : fally
@@ -147,7 +147,7 @@ export default async function EvenementsPage() {
             <Reveal>
               <h2 className="font-serif text-4xl leading-[0.96] tracking-[-0.04em] md:text-5xl">{copy.offerTitle}</h2>
             </Reveal>
-            <OfferCards offers={copy.offers} />
+            <OfferCards offers={copy.offers} featuredFirstOnMobile />
             <p className="text-base leading-relaxed text-ink/70">{copy.pricingNote}</p>
           </section>
 

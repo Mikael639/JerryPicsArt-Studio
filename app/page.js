@@ -148,7 +148,7 @@ export default async function HomePage() {
         heroPhoto={heroPhoto}
         doorPhotos={doorPhotos}
         doorsLayout={layout.doors}
-        universCovers={await loadUniversCovers()}
+        universCovers={await loadUniversCovers(lang)}
         // Seules les photos du diaporama d'ouverture partent au navigateur (pas les centaines du catalogue).
         cinematicPool={photos.filter((photo) => photo.roles?.includes("hero"))}
         stats={stats}
