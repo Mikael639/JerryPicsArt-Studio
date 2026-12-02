@@ -122,14 +122,6 @@ export const MARIAGE_PHOTOS = {
         en: "The newlyweds embracing in traditional ochre and red outfits and braided crowns, beside a lake.",
       },
     },
-    {
-      original: "DotSC_JPA-8",
-      file: "mariage-traditionnel-gateau-coeur-dore-sourire",
-      alt: {
-        fr: "Le profil d'une femme souriante vu à travers un cœur doré découpé dans un gâteau de mariage.",
-        en: "The profile of a smiling woman seen through a gilded heart cut into a wedding cake.",
-      },
-    },
   ],
   portrait: [
     {
