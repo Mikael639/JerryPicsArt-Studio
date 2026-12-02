@@ -177,11 +177,11 @@ export default function Navbar({ previews = {} }) {
             <HeaderLanguageSwitch lang={lang} setLang={setLang} copy={copy} />
 
             <Link
-              href="/contact"
+              href={pathname === "/mariage" ? "/contact?type=mariage" : "/contact"}
               className="inline-flex items-center rounded-full bg-ink px-4 py-2 text-[11px] font-bold uppercase tracking-[0.14em] text-paper shadow-sm transition-colors hover:bg-accent sm:px-5 sm:py-2.5 sm:text-[12px]"
             >
-              <span className="sm:hidden">{copy.ctaShort}</span>
-              <span className="hidden sm:inline">{copy.ctaLong}</span>
+              <span className="sm:hidden">{pathname === "/mariage" ? copy.dateShort : copy.ctaShort}</span>
+              <span className="hidden sm:inline">{pathname === "/mariage" ? copy.dateLong : copy.ctaLong}</span>
             </Link>
 
             <button

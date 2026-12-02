@@ -5,7 +5,8 @@ import { UI_COPY } from "../../lib/i18n";
 import { useLanguage } from "../LanguageProvider";
 
 // Cartes de formules et de tarifs, toujours affichés « à partir de » / « From ».
-export default function OfferCards({ offers, columns = "md:grid-cols-3" }) {
+// featuredFirstOnMobile : sur téléphone (cartes empilées), la formule mise en avant passe en premier.
+export default function OfferCards({ offers, columns = "md:grid-cols-3", featuredFirstOnMobile = false }) {
   const { lang } = useLanguage();
   const copy = UI_COPY[lang]?.offerCards || UI_COPY.fr.offerCards;
 
@@ -18,6 +19,8 @@ export default function OfferCards({ offers, columns = "md:grid-cols-3" }) {
             key={offer.titre}
             delay={index * 0.08}
             className={`flex h-full flex-col rounded-card border p-7 md:p-8 ${
+              featured && featuredFirstOnMobile ? "order-first md:order-none" : ""
+            } ${
               featured
                 ? "border-ink bg-ink text-paper shadow-[0_32px_96px_rgba(12,10,8,0.18)]"
                 : "border-line/15 bg-white/60 text-ink"

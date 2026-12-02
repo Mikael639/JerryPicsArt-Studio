@@ -11,7 +11,7 @@ export default function PullQuote({ text, inline = false }) {
         « {text} »
       </blockquote>
       <figcaption className="mt-5 text-[11px] font-bold uppercase tracking-[0.26em] text-ink/50">
-        — Jerry, JerryPicsArt
+        Jerry, JerryPicsArt
       </figcaption>
     </figure>
   );

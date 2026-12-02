@@ -17,7 +17,7 @@ const MESSAGES = {
       "Votre message est enregistré, mais l'envoi de l'e-mail est temporairement indisponible. Je traite votre demande rapidement.",
     notSent: `Votre demande n'a pas pu être envoyée. Réessayez dans quelques minutes ou écrivez-moi à ${siteConfig.email}.`,
     outOfBudget:
-      "Merci pour votre demande. Nos prestations démarrent à partir de 650 € (événements) et 1 500 € (mariages). Si votre budget évolue, je serai ravi d'en parler.",
+      "Merci pour votre demande. Nos prestations démarrent à partir de 650 € (événements) et 2 300 € (mariages). Si votre budget évolue, je serai ravi d'en parler.",
     success: "Merci, votre demande est bien reçue. Réponse sous 24 à 48 h.",
   },
   en: {
@@ -27,7 +27,7 @@ const MESSAGES = {
       "Your inquiry has been saved, though email notification is temporarily unavailable. I will review your request shortly.",
     notSent: `Your inquiry could not be sent. Please try again in a few minutes or email me at ${siteConfig.email}.`,
     outOfBudget:
-      "Thank you for your inquiry. Our packages start from 650 € (events) and 1,500 € (weddings). If your budget evolves, I would be glad to discuss your project.",
+      "Thank you for your inquiry. Our packages start from 650 € (events) and 2,300 € (weddings). If your budget evolves, I would be glad to discuss your project.",
     success: "Thank you, your inquiry has been received. Reply within 24 to 48h.",
   },
 };

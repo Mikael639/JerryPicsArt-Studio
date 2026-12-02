@@ -9,7 +9,8 @@ import { buildPageMetadata } from "../lib/seo";
 import { getStats, getTestimonials } from "../lib/siteContent";
 import { getLayout } from "../lib/layoutContent";
 import { getVitrine } from "../lib/vitrineContent";
-import { getHomeCopy } from "../lib/siteSettings";
+import { getAboutCopy, getHomeCopy } from "../lib/siteSettings";
+import { HOME_PAGE_COPY } from "../lib/i18n";
 import { METADATA_COPY } from "../lib/i18n";
 import { getServerLang } from "../lib/serverLang";
 
@@ -23,6 +24,14 @@ export async function generateMetadata() {
     path: "/",
     lang,
   });
+}
+
+// Portrait de Jerry pour la section « À propos » : celui de la page À propos (modifiable dans l'administration).
+async function getAboutPortrait(lang) {
+  const { portraitPhoto } = await getAboutCopy();
+  const alt = (HOME_PAGE_COPY[lang] || HOME_PAGE_COPY.fr).aboutPortraitAlt;
+  if (!portraitPhoto) return null;
+  return typeof portraitPhoto === "string" ? { src: portraitPhoto, alt } : { alt, ...portraitPhoto };
 }
 
 const fallbackByCategory = {
@@ -163,6 +172,7 @@ export default async function HomePage() {
         stats={stats}
         testimonials={testimonials}
         siteText={await getHomeCopy()}
+        aboutPortrait={await getAboutPortrait(lang)}
       />
     </>
   );

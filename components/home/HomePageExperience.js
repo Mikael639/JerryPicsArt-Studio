@@ -25,8 +25,8 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, useGSAP);
 }
 
-const HERO_SLIDE_DURATION_MS = 5600;
-const HOME_SLIDESHOW_LIMIT = 10;
+const HERO_SLIDE_DURATION_MS = 6000;
+const HOME_SLIDESHOW_LIMIT = 4;
 const DEFAULT_HERO_POSITION = "center 16%";
 const DEFAULT_MOBILE_HERO_POSITION = "center center";
 
@@ -94,6 +94,7 @@ export default function HomePageExperience({
   stats,
   testimonials,
   siteText = {},
+  aboutPortrait = null,
 }) {
   const { lang } = useLanguage();
   const copy = HOME_PAGE_COPY[lang] || HOME_PAGE_COPY.fr;
@@ -153,6 +154,15 @@ export default function HomePageExperience({
     const timer = window.setTimeout(() => setOutgoingHeroPhoto(null), 1400);
     return () => window.clearTimeout(timer);
   }, [activeHeroPhoto]);
+
+  // « Découvrir les univers » : fait défiler jusqu'aux cartes « Ce que je photographie ».
+  function scrollToDoors(event) {
+    event.preventDefault();
+    const target = document.getElementById("portes");
+    if (!target) return;
+    const top = target.getBoundingClientRect().top + window.scrollY - 80;
+    window.scrollTo({ top, behavior: reduceMotion ? "auto" : "smooth" });
+  }
 
   function showPreviousHeroPhoto() {
     setActiveHeroIndex((currentIndex) => (currentIndex === 0 ? shuffledPhotos.length - 1 : currentIndex - 1));
@@ -404,26 +414,18 @@ export default function HomePageExperience({
           </h1>
           <p className="max-w-2xl text-base leading-relaxed text-ink/70 md:text-lg">{heroSubtitle}</p>
           <div className="flex flex-wrap items-center gap-x-8 gap-y-4 pt-1">
-            <Link
-              href="/signature"
+            <a
+              href="#portes"
+              onClick={scrollToDoors}
               className="-my-2.5 py-2.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-ink/60 underline-offset-4 transition-colors hover:text-ink hover:underline sm:text-[13px]"
             >
               {copy.ctaSecondary}
-            </Link>
+            </a>
           </div>
         </MotionBlock>
       </section>
 
-      {/* « Parlez-moi de votre projet » : remonté juste sous l'accroche, à la place du bouton « Demander un devis ». */}
-      <ContactBlock
-        title={copy.contactTitle}
-        text={copy.contactText}
-        event="devis_accueil_final"
-        themeSwitch={false}
-        tone="light"
-      />
-
-      <section className="mx-auto max-w-7xl px-4 md:px-8" aria-labelledby="portes-titre">
+      <section id="portes" className="mx-auto max-w-7xl px-4 md:px-8" aria-labelledby="portes-titre">
         <MotionBlock reduceMotion={reduceMotion} className="mb-10 max-w-3xl space-y-4">
           <p className="text-[11px] font-bold uppercase tracking-[0.32em] text-ink/45">{copy.doorsEyebrow}</p>
           <h2 id="portes-titre" className="font-serif text-4xl leading-[0.96] tracking-[-0.04em] md:text-6xl">
@@ -499,9 +501,45 @@ export default function HomePageExperience({
           </ul>
         </section>
       ) : null}
+      {/* À propos : le regard des défilés, avant les références. */}
+      <section className="mx-auto max-w-7xl px-4 md:px-8" aria-labelledby="apropos-titre">
+        <div className="grid items-center gap-8 md:grid-cols-[5fr_7fr] md:gap-14">
+          {aboutPortrait ? (
+            <MotionBlock reduceMotion={reduceMotion}>
+              <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-ink/5">
+                <Image
+                  src={aboutPortrait.src}
+                  alt={aboutPortrait.alt}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 40vw"
+                  className="object-cover object-[58%_38%]"
+                  quality={75}
+                />
+              </div>
+            </MotionBlock>
+          ) : null}
+          <MotionBlock reduceMotion={reduceMotion} delay={0.08} className="space-y-5">
+            <p className="text-[11px] font-bold uppercase tracking-[0.32em] text-ink/45">{copy.aboutEyebrow}</p>
+            <h2 id="apropos-titre" className="font-serif text-4xl leading-[0.96] tracking-[-0.04em] md:text-6xl">
+              {copy.aboutTitle}
+            </h2>
+            <p className="max-w-xl text-base leading-relaxed text-ink/70 md:text-lg">{copy.aboutText}</p>
+            <Link
+              href="/a-propos"
+              className="inline-block rounded-full bg-ink px-8 py-4 text-[13px] font-bold uppercase tracking-[0.2em] text-paper transition-colors hover:bg-accent"
+            >
+              {copy.aboutCta}
+            </Link>
+          </MotionBlock>
+        </div>
+      </section>
+
       <PartnersSection reduceMotion={reduceMotion} />
 
+      <StatsSection reduceMotion={reduceMotion} items={stats} />
 
+      {/* « Ils racontent » : les témoignages réels s'affichent dès qu'il y en a (administration > Avis). */}
+      <Testimonials items={testimonials} limit={3} tone="dark" title={copy.testimonialsTitle} />
 
       <section
         data-cursor-surface="dark"
@@ -517,13 +555,15 @@ export default function HomePageExperience({
         <Steps tone="dark" columns="md:grid-cols-3" steps={copy.method} />
       </section>
 
-      
-
-      <StatsSection reduceMotion={reduceMotion} items={stats} />
-
-      <Testimonials items={testimonials} limit={1} tone="dark" title={copy.testimonialsTitle} />
-
       <ArticleEnd />
+
+      {/* « Parlons de votre projet » : en fin de page, juste avant le pied de page. */}
+      <ContactBlock
+        title={copy.contactTitle}
+        text={copy.contactText}
+        event="devis_accueil_final"
+        themeSwitch={false}
+      />
     </div>
   );
 }

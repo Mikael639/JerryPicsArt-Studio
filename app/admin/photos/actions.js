@@ -537,7 +537,7 @@ export async function setVitrinePhotoAction(kind, key, photo) {
   }
 }
 
-// Journée de mariage : photos d'une étape (preparatifs, ceremonie, portrait, cocktail, soiree). Liste vide = photos d'origine.
+// Journée de mariage : photos d'une étape (preparatifs, ceremonie, traditions, portrait, cocktail, soiree). Liste vide = photos d'origine.
 export async function setWeddingChapterAction(chapter, photos) {
   const cookieStore = await getAuthorizedCookieStore();
   if (!cookieStore) return unauthorizedResult();

@@ -14,6 +14,8 @@ export const MARIAGE_CHAPITRES = {
     { id: "92097168-b1ce-4bd9-8a1c-0b42ee88346b", width: 1024, height: 1536, alt: "Baiser des mariés, mains sur leurs visages, gros plan" },
     { id: "4a483654-d804-4a85-aef5-0a63fb673f8e", width: 1024, height: 1536, alt: "Mariés front contre front sous le voile" },
   ],
+  // Photos des traditions (dot, cérémonie coutumière) : à ajouter avec la sélection du Drive, dans l'administration.
+  traditions: [],
   portrait: [
     { id: "a3c1892b-45b9-44ff-a99f-ee47b609ad03", width: 1024, height: 1536, alt: "Mariés enlacés dans un jardin, voile en mouvement" },
     { id: "7c776f0f-51d8-43bd-894e-99b4f3fff807", width: 1024, height: 683, alt: "Mariés sur un pont blanc dans un parc, en noir et blanc" },

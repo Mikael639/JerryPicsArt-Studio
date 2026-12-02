@@ -1,7 +1,8 @@
 import Reveal from "./Reveal";
 
 // Étapes numérotées (déroulé, process, méthode).
-export default function Steps({ steps, tone = "light", columns = "md:grid-cols-4" }) {
+// firstAction : bouton facultatif affiché sous la première étape.
+export default function Steps({ steps, tone = "light", columns = "md:grid-cols-4", firstAction = null }) {
   const dark = tone === "dark";
 
   return (
@@ -20,6 +21,7 @@ export default function Steps({ steps, tone = "light", columns = "md:grid-cols-4
           {step.texte ? (
             <p className={`mt-3 text-base leading-relaxed ${dark ? "text-paper/65" : "text-ink/65"}`}>{step.texte}</p>
           ) : null}
+          {index === 0 && firstAction ? <div className="mt-5">{firstAction}</div> : null}
         </Reveal>
       ))}
     </ol>
