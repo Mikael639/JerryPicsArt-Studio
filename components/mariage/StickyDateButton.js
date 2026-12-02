@@ -25,7 +25,8 @@ export default function StickyDateButton({ href, label }) {
         href={href}
         event="verifier_ma_date_mobile"
         tabIndex={visible ? 0 : -1}
-        className="flex w-full items-center justify-center rounded-full bg-ink px-6 py-4 text-[13px] font-bold uppercase tracking-[0.2em] text-paper shadow-[0_12px_32px_rgba(12,10,8,0.28)]"
+        // Couleur d'accent : visible aussi bien sur le fond clair que sur la partie sombre de la page.
+        className="flex w-full items-center justify-center rounded-full bg-accent px-6 py-4 text-[13px] font-bold uppercase tracking-[0.2em] text-white shadow-[0_12px_32px_rgba(12,10,8,0.35)] ring-1 ring-white/25"
       >
         {label}
       </TrackedLink>
