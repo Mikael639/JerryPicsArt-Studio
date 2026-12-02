@@ -21,13 +21,13 @@ import JournalCards from "../ui/JournalCards";
 import { HOME_PAGE_COPY } from "../../lib/i18n";
 import { localize } from "../../data/univers";
 import { useLanguage } from "../LanguageProvider";
+import { HOME_SLIDESHOW_LIMIT } from "../../lib/slideshow";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger, useGSAP);
 }
 
 const HERO_SLIDE_DURATION_MS = 6000;
-const HOME_SLIDESHOW_LIMIT = 4;
 const DEFAULT_HERO_POSITION = "center 16%";
 const DEFAULT_MOBILE_HERO_POSITION = "center center";
 

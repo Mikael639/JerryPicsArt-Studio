@@ -13,7 +13,6 @@ import TrackedLink from "../../components/ui/TrackedLink";
 import B2bDeckForm from "../../components/entreprises/B2bDeckForm";
 import JournalCards from "../../components/ui/JournalCards";
 import JsonLd from "../../components/JsonLd";
-import { siteAsset } from "../../lib/publicAssets";
 import { loadUniversForPage } from "../../lib/loadUnivers";
 import { getVitrine } from "../../lib/vitrineContent";
 import { getCaseStudyCards, getCaseStudyQuote } from "../../lib/journal";
@@ -22,10 +21,11 @@ import { imageObjectJsonLd, serviceOffersJsonLd } from "../../lib/structuredData
 import { buildPageMetadata } from "../../lib/seo";
 import { METADATA_COPY } from "../../lib/i18n";
 import { loadPageCopy } from "../../lib/offersContent";
+import { ENTREPRISES_COVER_SRC } from "../../lib/introPhotos";
 import { getServerLang } from "../../lib/serverLang";
 
 // Couverture par défaut : la soirée des 50 ans de Decathlon (Drive « Entreprises & lieux », EGP - Decathlon-3).
-const COVER_SRC = siteAsset("entreprises/photographe-evenement-entreprise-paris-decathlon-50-ans.webp");
+const COVER_SRC = ENTREPRISES_COVER_SRC;
 
 export async function generateMetadata() {
   const lang = await getServerLang();
