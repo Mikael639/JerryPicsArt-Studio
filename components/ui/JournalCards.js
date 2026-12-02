@@ -8,8 +8,9 @@ import { useLanguage } from "../LanguageProvider";
 
 // Cartes du Journal : une photo, un titre, une ligne de contexte, un lien vers l'article.
 // `articles` : articles bruts (textes en français et en anglais) ; la langue est choisie ici.
-// N'affiche rien tant qu'il n'y a pas d'article.
-export default function JournalCards({ articles, eyebrow, title, readLabel, headingId = "journal-titre" }) {
+// N'affiche rien tant qu'il n'y a pas d'article. `label` (facultatif, par article) : petite ligne au-dessus du titre ;
+// `columns` : 2 ou 3 colonnes sur ordinateur.
+export default function JournalCards({ articles, eyebrow, title, readLabel, headingId = "journal-titre", columns = 3 }) {
   const { lang } = useLanguage();
   if (!articles?.length) return null;
 
@@ -21,7 +22,7 @@ export default function JournalCards({ articles, eyebrow, title, readLabel, head
           {title}
         </h2>
       </Reveal>
-      <ul className="grid gap-5 md:grid-cols-3">
+      <ul className={`grid gap-5 ${columns === 2 ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
         {articles.map((article, index) => (
           <Reveal as="li" key={article.slug} delay={index * 0.08} className="h-full">
             <Link href={`/journal/${article.slug}`} className="group flex h-full flex-col gap-4">
@@ -30,12 +31,17 @@ export default function JournalCards({ articles, eyebrow, title, readLabel, head
                   src={article.cover.src}
                   alt={localize(article.cover.alt, lang)}
                   fill
-                  sizes="(max-width: 768px) 100vw, 33vw"
+                  sizes={columns === 2 ? "(max-width: 768px) 100vw, 50vw" : "(max-width: 768px) 100vw, 33vw"}
                   quality={75}
                   className="object-cover transition duration-[1.4s] ease-out group-hover:scale-[1.04]"
                 />
               </span>
               <span className="space-y-2">
+                {article.label ? (
+                  <span className="block text-[11px] font-bold uppercase tracking-[0.22em] text-ink/45">
+                    {localize(article.label, lang)}
+                  </span>
+                ) : null}
                 <span className="block font-serif text-2xl leading-tight tracking-tight md:text-3xl">
                   {localize(article.title, lang)}
                 </span>

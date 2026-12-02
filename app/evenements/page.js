@@ -9,10 +9,12 @@ import Steps from "../../components/ui/Steps";
 import ContactBlock from "../../components/ui/ContactBlock";
 import DarkChapter from "../../components/ui/DarkChapter";
 import Reveal from "../../components/ui/Reveal";
+import JournalCards from "../../components/ui/JournalCards";
 import JsonLd from "../../components/JsonLd";
 import { loadUniversForPage } from "../../lib/loadUnivers";
 import { getUniversPhoto } from "../../data/univers";
 import { getVitrine } from "../../lib/vitrineContent";
+import { getCaseStudyCards } from "../../lib/journal";
 import { getClients } from "../../lib/siteContent";
 import { imageObjectJsonLd, serviceOffersJsonLd } from "../../lib/structuredData";
 import { buildPageMetadata } from "../../lib/seo";
@@ -122,7 +124,15 @@ export default async function EvenementsPage() {
             ))}
           </div>
 
-          {/* 6. Études de cas : ajoutées quand les photos seront prêtes. */}
+          {/* 6. Études de cas */}
+          <JournalCards
+            articles={getCaseStudyCards("evenements")}
+            eyebrow={copy.casesEyebrow}
+            title={copy.casesTitle}
+            readLabel={copy.casesRead}
+            headingId="etudes-de-cas"
+            columns={2}
+          />
 
           {/* 7. Comment ça se passe */}
           <section className="mx-auto max-w-7xl space-y-8 px-4 md:px-8">

@@ -11,9 +11,11 @@ import DarkChapter from "../../components/ui/DarkChapter";
 import Faq from "../../components/ui/Faq";
 import TrackedLink from "../../components/ui/TrackedLink";
 import B2bDeckForm from "../../components/entreprises/B2bDeckForm";
+import JournalCards from "../../components/ui/JournalCards";
 import JsonLd from "../../components/JsonLd";
 import { loadUniversForPage } from "../../lib/loadUnivers";
 import { getVitrine } from "../../lib/vitrineContent";
+import { getCaseStudyCards } from "../../lib/journal";
 import { getClients } from "../../lib/siteContent";
 import { imageObjectJsonLd, serviceOffersJsonLd } from "../../lib/structuredData";
 import { buildPageMetadata } from "../../lib/seo";
@@ -158,7 +160,14 @@ export default async function EntreprisesPage() {
             ))}
           </div>
 
-          {/* 7. Études de cas et 8. Témoignage : ajoutés quand les photos et les citations validées seront prêtes. */}
+          {/* 7. Études de cas. 8. Témoignage client : ajouté quand une citation sera validée par le client. */}
+          <JournalCards
+            articles={getCaseStudyCards("entreprises")}
+            eyebrow={copy.casesEyebrow}
+            title={copy.casesTitle}
+            readLabel={copy.casesRead}
+            headingId="etudes-de-cas"
+          />
 
           {/* 9. Tarifs */}
           <section className="mx-auto max-w-7xl space-y-8 px-4 md:px-8">
