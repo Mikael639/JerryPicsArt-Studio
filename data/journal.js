@@ -24,9 +24,10 @@
 //   sections : paragraphes avec intertitre ({ heading, text }) ; figures : la ligne des chiffres clés
 //   quote.validated : la citation ne s'affiche qu'une fois validée par écrit par le client (passer à true).
 //
-// Photos : préparées en WebP dans public/images/journal/<slug>/ (2000 px, et 480, 960, 1600 px dans des sous-dossiers).
+// Photos : WebP de 2000 px sur Cloudflare R2 (journal/<slug>/) ; les tailles réduites sont fabriquées par /media.
+const R2 = "https://pub-d4f9c0a9276b43b1a7234655d471e270.r2.dev";
 const photo = (slug, number, width, height, fr, en) => ({
-  src: `/images/journal/${slug}/${slug}-${String(number).padStart(2, "0")}.webp`,
+  src: `${R2}/journal/${slug}/${slug}-${String(number).padStart(2, "0")}.webp`,
   width,
   height,
   alt: { fr, en },
