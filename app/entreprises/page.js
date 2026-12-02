@@ -20,7 +20,8 @@ import { getCaseStudyCards, getCaseStudyQuote } from "../../lib/journal";
 import { getClients } from "../../lib/siteContent";
 import { imageObjectJsonLd, serviceOffersJsonLd } from "../../lib/structuredData";
 import { buildPageMetadata } from "../../lib/seo";
-import { METADATA_COPY, PAGES_COPY } from "../../lib/i18n";
+import { METADATA_COPY } from "../../lib/i18n";
+import { loadPageCopy } from "../../lib/offersContent";
 import { getServerLang } from "../../lib/serverLang";
 
 // Couverture par défaut : la soirée des 50 ans de Decathlon (Drive « Entreprises & lieux », EGP - Decathlon-3).
@@ -57,7 +58,7 @@ function PointList({ items }) {
 
 export default async function EntreprisesPage() {
   const [lang, clients, vitrine] = await Promise.all([getServerLang(), getClients(), getVitrine()]);
-  const copy = PAGES_COPY.entreprises[lang] || PAGES_COPY.entreprises.fr;
+  const copy = await loadPageCopy("entreprises", lang);
   const univers = await loadUniversForPage("entreprises", lang);
   const clientQuote = await getCaseStudyQuote("entreprises", lang);
   // Une photo choisie dans l'administration (Vitrine du site) reste prioritaire sur la couverture Decathlon.

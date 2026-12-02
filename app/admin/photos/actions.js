@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, revalidateTag, updateTag } from "next/cache";
 import { cookies, headers } from "next/headers";
 import {
   ADMIN_COOKIE_NAME,
@@ -28,6 +28,7 @@ import { getUniversList } from "../../../data/univers";
 import { deleteR2Object, isR2Configured, uploadR2Object } from "../../../lib/r2Storage";
 import { createB2bDeckUploadTicket, getB2bDeck, publishB2bDeck } from "../../../lib/b2bDeckStore";
 import { getJournalForAdmin, saveJournal } from "../../../lib/journalAdmin";
+import { getOffersForAdmin, saveOffersPage } from "../../../lib/offersContent";
 import { clearLoginFailures, getLoginBlock, recordLoginFailure } from "../../../lib/loginThrottle";
 import { sendTrustpilotReviewInvitation } from "../../../lib/reviewInvitation";
 import crypto from "node:crypto";
@@ -76,11 +77,32 @@ export async function publishB2bDeckAction(formData) {
   if (!cookieStore) return unauthorizedResult();
   try {
     const deck = await publishB2bDeck(String(formData.get("path") || ""));
-    revalidateTag("site-settings");
+    updateTag("site-settings");
     return createActionResult({ ok: true, message: "Nouveau dossier B2B en ligne.", data: deck });
   } catch (error) {
     console.error("B2B deck publish failed", error);
     return createActionResult({ ok: false, message: error.message || "La publication du dossier a échoué." });
+  }
+}
+
+// Tarifs et FAQ des pages Entreprises, Événements et Mariage (Textes & réglages > Tarifs & FAQ).
+export async function getOffersAdminAction() {
+  const cookieStore = await getAuthorizedCookieStore();
+  if (!cookieStore) return unauthorizedResult();
+  return createActionResult({ ok: true, message: "", data: await getOffersForAdmin() });
+}
+
+export async function saveOffersAction(page, input) {
+  const cookieStore = await getAuthorizedCookieStore();
+  if (!cookieStore) return unauthorizedResult();
+  try {
+    const data = await saveOffersPage(page, input);
+    updateTag("site-settings");
+    revalidatePath("/", "layout");
+    return createActionResult({ ok: true, message: "Tarifs et questions enregistrés. Le site est à jour.", data });
+  } catch (error) {
+    console.error("Offers save failed", error);
+    return createActionResult({ ok: false, message: error.message || "Impossible d'enregistrer." });
   }
 }
 
@@ -96,7 +118,7 @@ export async function saveJournalAction(input) {
   if (!cookieStore) return unauthorizedResult();
   try {
     const journal = await saveJournal(input);
-    revalidateTag("site-settings");
+    updateTag("site-settings");
     revalidatePath("/", "layout");
     return createActionResult({ ok: true, message: "Journal enregistré. Le site est à jour.", data: journal });
   } catch (error) {
