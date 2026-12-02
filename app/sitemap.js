@@ -1,5 +1,6 @@
 import { getCustomCollections } from "../lib/categories";
 import { getPublicPhotos } from "../lib/photoRepository";
+import { getAllMariagePhotos } from "../lib/mariagePhotos";
 import { sitePages, toAbsoluteUrl } from "../lib/siteConfig";
 import { getCategories } from "../lib/siteSettings";
 
@@ -45,6 +46,9 @@ export default async function sitemap() {
   ]);
   const imagesByPage = new Map(categoryPhotos.map(([href, photos]) => [href, imageUrls(photos)]));
   imagesByPage.set("/", imageUrls(homePhotos.filter((photo) => photo.roles?.includes("hero"))));
+  // Page Mariage : d'abord la sélection de Jerry (jusqu'à 30 photos), puis celles de la catégorie.
+  const weddingSelection = getAllMariagePhotos().map((photo) => toAbsoluteUrl(photo.src));
+  imagesByPage.set("/mariage", [...new Set([...weddingSelection, ...(imagesByPage.get("/mariage") || [])])].slice(0, 30));
 
   return pages.map((page) => {
     const images = imagesByPage.get(page.href) || [];

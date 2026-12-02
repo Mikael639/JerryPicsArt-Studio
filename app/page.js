@@ -11,6 +11,7 @@ import { getStats, getTestimonials } from "../lib/siteContent";
 import { getLayout } from "../lib/layoutContent";
 import { getVitrine } from "../lib/vitrineContent";
 import { getAboutCopy, getHomeCopy } from "../lib/siteSettings";
+import { getMariagePhotos } from "../lib/mariagePhotos";
 import { HOME_PAGE_COPY } from "../lib/i18n";
 import { METADATA_COPY } from "../lib/i18n";
 import { getServerLang } from "../lib/serverLang";
@@ -127,6 +128,11 @@ export default async function HomePage() {
     signature: pickDoorPhoto(photos, "Fashion Week & Celebrities", usedIds),
     entreprises: pickDoorPhoto(photos, "Studio", usedIds),
   };
+  // Photo de la carte Mariage choisie par Jerry (data/mariagePhotos.mjs) : elle remplace la sélection automatique.
+  const weddingCard = getMariagePhotos("accueil", lang)[0];
+  if (weddingCard) {
+    doorPhotos.mariage = { id: weddingCard.id, src: weddingCard.src, alt: weddingCard.alt, objectPosition: "center center" };
+  }
   // Photo choisie dans l'administration (Vitrine du site) : elle remplace la sélection automatique.
   for (const [door, chosen] of Object.entries(vitrine.doors)) {
     doorPhotos[door] = { id: `vitrine-${door}`, src: chosen.src, alt: chosen.alt || doorPhotos[door]?.alt || "", objectPosition: "center center" };

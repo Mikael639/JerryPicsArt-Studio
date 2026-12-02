@@ -18,6 +18,7 @@ import { getPublicPhotos } from "../../lib/photoRepository";
 import { getTestimonials } from "../../lib/siteContent";
 import { getAboutCopy } from "../../lib/siteSettings";
 import { getVitrine } from "../../lib/vitrineContent";
+import { getMariagePhotos } from "../../lib/mariagePhotos";
 import { buildPageMetadata } from "../../lib/seo";
 import { METADATA_COPY, PAGES_COPY } from "../../lib/i18n";
 import { getServerLang } from "../../lib/serverLang";
@@ -53,13 +54,17 @@ export default async function MariagePage() {
   const chapters = Object.keys(MARIAGE_CHAPITRES).map((key, index) => ({
     key,
     ...copy.chapters[index],
+    // Ordre de priorité : choix fait dans l'administration, puis sélection de Jerry (data/mariagePhotos.mjs), puis photos d'origine.
     photos: vitrine.wedding[key]?.length
       ? vitrine.wedding[key].map((photo, position) => ({ id: `vitrine-${key}-${position}`, ...photo }))
-      : MARIAGE_CHAPITRES[key]
-          .filter((item) => byId.has(item.id))
-          .map((item) => ({ ...item, src: byId.get(item.id).src })),
+      : getMariagePhotos(key, lang).length
+        ? getMariagePhotos(key, lang)
+        : MARIAGE_CHAPITRES[key]
+            .filter((item) => byId.has(item.id))
+            .map((item) => ({ ...item, src: byId.get(item.id).src })),
   }));
-  const opening = byId.get(OPENING_PHOTO_ID) || photos[0] || null;
+  const selectedOpening = getMariagePhotos("couverture", lang)[0] || null;
+  const opening = selectedOpening || byId.get(OPENING_PHOTO_ID) || photos[0] || null;
   // Portrait de Jerry pour « Pourquoi un regard de mode » (photo de la page À propos, modifiable dans l'administration).
   const photographerPhoto = aboutCopy.profilePhoto
     ? typeof aboutCopy.profilePhoto === "string"
@@ -89,7 +94,7 @@ export default async function MariagePage() {
           <div className="relative h-[56svh] overflow-hidden rounded-[0.8rem] bg-ink/5 md:h-[72svh]">
             <Image
               src={opening.src}
-              alt="Mariés enlacés dans un jardin, voile en mouvement"
+              alt={selectedOpening ? selectedOpening.alt : "Mariés enlacés dans un jardin, voile en mouvement"}
               fill
               priority
               sizes="(max-width: 1280px) 100vw, 1200px"
