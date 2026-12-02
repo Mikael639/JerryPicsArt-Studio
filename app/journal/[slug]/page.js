@@ -3,6 +3,7 @@ import PageIntro from "../../../components/ui/PageIntro";
 import PhotoGrid from "../../../components/ui/PhotoGrid";
 import PullQuote from "../../../components/ui/PullQuote";
 import ContactBlock from "../../../components/ui/ContactBlock";
+import DarkChapter from "../../../components/ui/DarkChapter";
 import Reveal from "../../../components/ui/Reveal";
 import JsonLd from "../../../components/JsonLd";
 import { getAllJournalArticles, getJournalArticle } from "../../../lib/journal";
@@ -121,7 +122,7 @@ export default async function JournalArticlePage({ params }) {
   ];
 
   return (
-    <div className="page-shell space-y-16 pb-20 md:space-y-24">
+    <div className="page-shell space-y-16 md:space-y-24">
       <JsonLd data={jsonLd} />
       <PageIntro
         eyebrow={copy.eyebrow[category]}
@@ -160,21 +161,24 @@ export default async function JournalArticlePage({ params }) {
         </section>
       ) : null}
 
-      {article.quote ? <PullQuote text={article.quote.text} author={article.quote.author} /> : null}
+      {/* Fin de page en mode sombre, comme les pages Entreprises, Événements et Mariage : citation, photos, contact. */}
+      <DarkChapter>
+        {article.quote ? <PullQuote text={article.quote.text} author={article.quote.author} /> : null}
 
-      {article.photos.length ? (
-        <section className="mx-auto max-w-7xl px-4 md:px-8" aria-label={copy.photos}>
-          <PhotoGrid images={article.photos} limit={Math.max(9, article.photos.length)} />
-        </section>
-      ) : null}
+        {article.photos.length ? (
+          <section className="mx-auto max-w-7xl px-4 md:px-8" aria-label={copy.photos}>
+            <PhotoGrid images={article.photos} limit={Math.max(9, article.photos.length)} />
+          </section>
+        ) : null}
 
-      <ContactBlock
-        title={copy.contactTitle[category]}
-        text={copy.contactText}
-        label={copy.contactLabel[category]}
-        href={copy.contactHref[category]}
-        event="devis_journal"
-      />
+        <ContactBlock
+          title={copy.contactTitle[category]}
+          text={copy.contactText}
+          label={copy.contactLabel[category]}
+          href={copy.contactHref[category]}
+          event="devis_journal"
+        />
+      </DarkChapter>
     </div>
   );
 }
