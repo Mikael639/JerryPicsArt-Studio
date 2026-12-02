@@ -27,7 +27,7 @@ export default async function AboutPage() {
       <JsonLd
         data={imageObjectJsonLd({
           src: portrait?.src,
-          alt: portrait?.alt || "Portrait de Luc Jerry Matat, photographe JerryPicsArt",
+          alt: portrait?.alt || "Portrait de Jerry Matat, photographe JerryPicsArt",
         })}
       />
       <AboutExperience aboutCopy={aboutCopy} stats={stats} />

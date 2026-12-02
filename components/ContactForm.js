@@ -262,7 +262,8 @@ export default function ContactForm({ type = "" }) {
               inputMode="tel"
               aria-invalid={Boolean(errors.phone)}
               className={inputClass}
-              placeholder={copy.optional}
+              placeholder={config.phoneRequired ? undefined : copy.optional}
+              required={Boolean(config.phoneRequired)}
             />
             <FieldError message={errors.phone} />
           </label>
