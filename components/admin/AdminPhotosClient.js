@@ -21,6 +21,9 @@ import AdminAboutEditor from "./AdminAboutEditor";
 import AdminContentEditor from "./AdminContentEditor";
 import AdminUniversEditor from "./AdminUniversEditor";
 import AdminClientsEditor from "./AdminClientsEditor";
+import AdminB2bDeck from "./AdminB2bDeck";
+import AdminJournalEditor from "./AdminJournalEditor";
+import AdminOffersEditor from "./AdminOffersEditor";
 import AdminCategoryManager from "./AdminCategoryManager";
 import AdminDashboard from "./AdminDashboard";
 import AdminFeedback from "./AdminFeedback";
@@ -47,6 +50,8 @@ const settingsSubTabs = [
   { id: "references", label: "Références", description: "Personnalités, maisons, médias et lieux" },
   { id: "series", label: "Textes des séries", description: "Phrase de contexte sous chaque série" },
   { id: "clients", label: "Logos clients", description: "Bande « Ils nous ont fait confiance » (Entreprises & lieux)" },
+  { id: "tarifs", label: "Tarifs & FAQ", description: "Formules, prix et questions fréquentes (Entreprises, Événements, Mariage)" },
+  { id: "dossier-b2b", label: "Dossier B2B", description: "PDF envoyé par e-mail aux entreprises" },
   { id: "univers", label: "Textes des univers", description: "Titre, crédits et phrase de contexte de chaque univers" },
   { id: "themes", label: "Catégories & guide", description: "Ajouter une catégorie, pages du site" },
 ];
@@ -122,6 +127,7 @@ export default function AdminPhotosClient({
       badgeLabel: pendingMessagesCount > 0 ? `${pendingMessagesCount} à traiter` : undefined,
     },
     { id: "reviews", label: "Avis clients" },
+    { id: "journal", label: "Journal" },
     { id: "settings", label: "Textes & réglages" },
   ];
 
@@ -629,6 +635,9 @@ export default function AdminPhotosClient({
         </div>
       ) : null}
 
+      {/* ONGLET JOURNAL : ARTICLES ET ÉTUDES DE CAS */}
+      {activeTab === "journal" ? <AdminJournalEditor onStatus={setStatusMessage} onError={setErrorMessage} /> : null}
+
       {/* ONGLET 6 : TEXTES & RÉGLAGES (AVEC SOUS-ONGLETS) */}
       {activeTab === "settings" ? (
         <div className="space-y-6">
@@ -699,6 +708,10 @@ export default function AdminPhotosClient({
               onError={setErrorMessage}
             />
           ) : null}
+
+          {settingsSubTab === "tarifs" ? <AdminOffersEditor onStatus={setStatusMessage} onError={setErrorMessage} /> : null}
+
+          {settingsSubTab === "dossier-b2b" ? <AdminB2bDeck onStatus={setStatusMessage} onError={setErrorMessage} /> : null}
 
           {settingsSubTab === "clients" ? (
             <AdminClientsEditor

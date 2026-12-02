@@ -5,6 +5,7 @@ import { setVitrinePhotoAction } from "../../app/admin/photos/actions";
 import AdminLayoutEditor from "./AdminLayoutEditor";
 import AdminWeddingDay from "./AdminWeddingDay";
 import Picker, { buttonClass, Thumb } from "./AdminPhotoPicker";
+import { maxHeroPhotoCount } from "./constants";
 
 // Vitrine du site : la photo de chaque carte « Ce que je photographie » et la couverture de chaque univers sur
 // l'accueil. Jerry choisit n'importe quelle photo du site (photothèque ou univers) ; sans choix, le site
@@ -179,7 +180,7 @@ export default function AdminVitrine({
       <section className="space-y-3">
         <h2 className="font-serif text-2xl">Diaporama de l&apos;accueil</h2>
         <p className="text-sm leading-relaxed text-ink/65">
-          Les 10 photos du diaporama se choisissent avec la case « Diaporama accueil » de chaque photo.
+          Les {maxHeroPhotoCount} photos du diaporama se choisissent avec la case « Diaporama accueil » de chaque photo.
         </p>
         <button type="button" className={buttonClass} onClick={onOpenHero}>
           Gérer le diaporama

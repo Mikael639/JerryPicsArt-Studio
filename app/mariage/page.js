@@ -22,7 +22,8 @@ import { getVitrine } from "../../lib/vitrineContent";
 import { getMariagePhotos } from "../../lib/mariagePhotos";
 import { pickWeddingArticles } from "../../lib/journal";
 import { buildPageMetadata } from "../../lib/seo";
-import { METADATA_COPY, PAGES_COPY } from "../../lib/i18n";
+import { METADATA_COPY } from "../../lib/i18n";
+import { loadPageCopy } from "../../lib/offersContent";
 import { getServerLang } from "../../lib/serverLang";
 
 export async function generateMetadata() {
@@ -52,7 +53,7 @@ export default async function MariagePage() {
     testimonials.filter((item) => item.prestation === "mariage"),
     lang
   );
-  const copy = PAGES_COPY.mariage[lang] || PAGES_COPY.mariage.fr;
+  const copy = await loadPageCopy("mariage", lang);
 
   // Les photos du récit : celles de data/mariageJournee.js encore publiées, avec leur source actuelle.
   const byId = new Map(photos.map((photo) => [photo.id, photo]));

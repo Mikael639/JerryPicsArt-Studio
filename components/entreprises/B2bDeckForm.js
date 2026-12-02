@@ -4,7 +4,6 @@ import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import { requestB2bDeck } from "../../app/entreprises/actions";
 import { trackEvent } from "../../lib/analytics";
-import { B2B_DECK_PATH } from "../../lib/b2bDeck";
 import { useLanguage } from "../LanguageProvider";
 
 const inputClass =
@@ -39,19 +38,10 @@ export default function B2bDeckForm({ copy }) {
 
   if (state.status === "success") {
     return (
-      <div role="status" className="space-y-4 rounded-xl border border-line/20 px-5 py-4 text-base leading-relaxed text-ink/80">
-        <p>{state.message}</p>
-        {/* Le visiteur n'attend pas l'e-mail : il peut ouvrir le dossier tout de suite (la demande est déjà enregistrée). */}
-        <a
-          href={B2B_DECK_PATH}
-          target="_blank"
-          rel="noopener"
-          onClick={() => trackEvent("telechargement_dossier_b2b")}
-          className="inline-flex items-center rounded-full bg-ink px-5 py-3 text-[11px] font-bold uppercase tracking-[0.2em] text-paper transition hover:bg-ink/85"
-        >
-          {copy.downloadNow}
-        </a>
-      </div>
+      // Le dossier part uniquement par e-mail (demande de Jerry) : pas de lien direct ici.
+      <p role="status" className="rounded-xl border border-line/20 px-5 py-4 text-base leading-relaxed text-ink/80">
+        {state.message}
+      </p>
     );
   }
 

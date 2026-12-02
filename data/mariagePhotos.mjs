@@ -4,7 +4,7 @@
 // La première photo d'une étape est la photo principale (la grande).
 //
 // Une photo ne s'affiche que lorsqu'elle a été préparée : `npm run prepare:mariage-photos -- <dossier des originaux>`
-// convertit en WebP, renomme dans public/images/mariage/ et note les dimensions dans data/mariagePhotoSizes.json.
+// convertit en WebP, envoie sur Cloudflare R2 (site/mariage/) et note les dimensions dans data/mariagePhotoSizes.json.
 
 export const MARIAGE_PHOTOS = {
   // Grande photo d'ouverture de la page Mariage.

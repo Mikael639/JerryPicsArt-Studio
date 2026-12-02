@@ -18,7 +18,8 @@ import { getCaseStudyCards } from "../../lib/journal";
 import { getClients } from "../../lib/siteContent";
 import { imageObjectJsonLd, serviceOffersJsonLd } from "../../lib/structuredData";
 import { buildPageMetadata } from "../../lib/seo";
-import { METADATA_COPY, PAGES_COPY } from "../../lib/i18n";
+import { METADATA_COPY } from "../../lib/i18n";
+import { loadPageCopy } from "../../lib/offersContent";
 import { getServerLang } from "../../lib/serverLang";
 
 // Couverture par défaut : le concert de Fally Ipupa au Stade de France (flammes sur scène), portfolio « Scènes ».
@@ -41,7 +42,7 @@ const quoteHref = "/contact?type=evenement";
 
 export default async function EvenementsPage() {
   const [lang, clients, vitrine] = await Promise.all([getServerLang(), getClients(), getVitrine()]);
-  const copy = PAGES_COPY.evenements[lang] || PAGES_COPY.evenements.fr;
+  const copy = await loadPageCopy("evenements", lang);
   const univers = await loadUniversForPage("evenements", lang);
 
   // Une photo choisie dans l'administration (Vitrine du site) reste prioritaire sur le concert de Fally Ipupa.

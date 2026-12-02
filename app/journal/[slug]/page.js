@@ -142,9 +142,9 @@ export default async function JournalArticlePage({ params }) {
 
       {article.sections.length ? (
         <section className="mx-auto max-w-3xl space-y-10 px-4 md:px-8">
-          {article.sections.map((section) => (
-            <Reveal key={section.heading} className="space-y-3">
-              <h2 className="font-serif text-2xl tracking-tight md:text-3xl">{section.heading}</h2>
+          {article.sections.map((section, index) => (
+            <Reveal key={index} className="space-y-3">
+              {section.heading ? <h2 className="font-serif text-2xl tracking-tight md:text-3xl">{section.heading}</h2> : null}
               <p className="text-lg leading-relaxed text-ink/80 md:text-[21px] md:leading-[1.6]">{section.text}</p>
             </Reveal>
           ))}
