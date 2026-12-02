@@ -1,6 +1,7 @@
 import { getCustomCollections } from "../lib/categories";
 import { getPublicPhotos } from "../lib/photoRepository";
 import { getAllMariagePhotos } from "../lib/mariagePhotos";
+import { getAllJournalArticles } from "../lib/journal";
 import { sitePages, toAbsoluteUrl } from "../lib/siteConfig";
 import { getCategories } from "../lib/siteSettings";
 
@@ -32,6 +33,12 @@ export default async function sitemap() {
       changeFrequency: "monthly",
       priority: 0.6,
     })),
+    ...getAllJournalArticles().map((article) => ({
+      href: `/journal/${article.slug}`,
+      changeFrequency: "yearly",
+      priority: 0.6,
+      images: [article.cover?.src, ...(article.photos || []).map((photo) => photo.src)].filter(Boolean).slice(0, IMAGES_PER_PAGE),
+    })),
   ];
 
   // L'accueil montre les photos du diaporama ; chaque univers, les photos de sa catégorie.
@@ -51,7 +58,7 @@ export default async function sitemap() {
   imagesByPage.set("/mariage", [...new Set([...weddingSelection, ...(imagesByPage.get("/mariage") || [])])].slice(0, 30));
 
   return pages.map((page) => {
-    const images = imagesByPage.get(page.href) || [];
+    const images = page.images || imagesByPage.get(page.href) || [];
     return {
       url: toAbsoluteUrl(page.href),
       lastModified: currentDate,

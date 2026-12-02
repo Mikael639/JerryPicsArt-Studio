@@ -2,7 +2,6 @@ import Image from "next/image";
 import Steps from "../../components/ui/Steps";
 import OfferCards from "../../components/ui/OfferCards";
 import Faq from "../../components/ui/Faq";
-import Testimonials from "../../components/ui/Testimonials";
 import ContactBlock from "../../components/ui/ContactBlock";
 import DarkChapter from "../../components/ui/DarkChapter";
 import Reveal from "../../components/ui/Reveal";
@@ -10,6 +9,8 @@ import TrackedLink from "../../components/ui/TrackedLink";
 import WeddingDay from "../../components/ui/WeddingDay";
 import ArticleEnd from "../../components/ui/ArticleEnd";
 import StickyDateButton from "../../components/mariage/StickyDateButton";
+import CoupleQuote from "../../components/mariage/CoupleQuote";
+import JournalCards from "../../components/ui/JournalCards";
 import JsonLd from "../../components/JsonLd";
 import { imageObjectJsonLd, serviceOffersJsonLd } from "../../lib/structuredData";
 import { MARIAGE_CHAPITRES } from "../../data/mariageJournee";
@@ -19,6 +20,7 @@ import { getTestimonials } from "../../lib/siteContent";
 import { getAboutCopy } from "../../lib/siteSettings";
 import { getVitrine } from "../../lib/vitrineContent";
 import { getMariagePhotos } from "../../lib/mariagePhotos";
+import { pickWeddingArticles } from "../../lib/journal";
 import { buildPageMetadata } from "../../lib/seo";
 import { METADATA_COPY, PAGES_COPY } from "../../lib/i18n";
 import { getServerLang } from "../../lib/serverLang";
@@ -137,7 +139,10 @@ export default async function MariagePage() {
         <WeddingDay chapters={chapters.slice(4)} quote={copy.quote} quoteBefore />
 
         {/* La parole d'un couple : s'affiche dès qu'un avis « mariage » est enregistré (administration > Avis). */}
-        <Testimonials items={testimonials} prestation="mariage" limit={1} title={copy.testimonialsTitle} />
+        <CoupleQuote
+          item={testimonials.find((item) => item.prestation === "mariage")}
+          photo={getMariagePhotos("parole", lang)[0]}
+        />
 
         <section className="mx-auto max-w-7xl px-4 md:px-8" aria-labelledby="regard-de-mode">
           <div className="grid items-center gap-10 lg:grid-cols-[7fr_5fr] lg:gap-16">
@@ -189,6 +194,15 @@ export default async function MariagePage() {
             }
           />
         </section>
+
+        {/* Histoires de mariages : trois articles du Journal. Rien tant qu'il n'y en a pas. */}
+        <JournalCards
+          articles={pickWeddingArticles()}
+          eyebrow={copy.storiesEyebrow}
+          title={copy.storiesTitle}
+          readLabel={copy.storiesRead}
+          headingId="histoires-de-mariages"
+        />
 
         {showPlaceholders ? (
           <section className="mx-auto max-w-7xl px-4 md:px-8">

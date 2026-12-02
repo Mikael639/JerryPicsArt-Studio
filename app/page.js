@@ -12,6 +12,7 @@ import { getLayout } from "../lib/layoutContent";
 import { getVitrine } from "../lib/vitrineContent";
 import { getAboutCopy, getHomeCopy } from "../lib/siteSettings";
 import { getMariagePhotos } from "../lib/mariagePhotos";
+import { pickHomeArticles } from "../lib/journal";
 import { HOME_PAGE_COPY } from "../lib/i18n";
 import { METADATA_COPY } from "../lib/i18n";
 import { getServerLang } from "../lib/serverLang";
@@ -154,6 +155,7 @@ export default async function HomePage() {
         testimonials={testimonials}
         siteText={await getHomeCopy()}
         aboutPortrait={await getAboutPortrait(lang)}
+        journalArticles={pickHomeArticles()}
       />
     </>
   );

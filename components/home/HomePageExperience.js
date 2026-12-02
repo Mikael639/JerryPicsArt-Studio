@@ -17,6 +17,7 @@ import ArticleEnd from "../ui/ArticleEnd";
 import Steps from "../ui/Steps";
 import Testimonials from "../ui/Testimonials";
 import ContactBlock from "../ui/ContactBlock";
+import JournalCards from "../ui/JournalCards";
 import { HOME_PAGE_COPY } from "../../lib/i18n";
 import { localize } from "../../data/univers";
 import { useLanguage } from "../LanguageProvider";
@@ -95,6 +96,7 @@ export default function HomePageExperience({
   testimonials,
   siteText = {},
   aboutPortrait = null,
+  journalArticles = [],
 }) {
   const { lang } = useLanguage();
   const copy = HOME_PAGE_COPY[lang] || HOME_PAGE_COPY.fr;
@@ -554,6 +556,14 @@ export default function HomePageExperience({
         </MotionBlock>
         <Steps tone="dark" columns="md:grid-cols-3" steps={copy.method} />
       </section>
+
+      {/* Le Journal : trois récits (un mariage, un événement, une marque). Rien tant qu'il n'y a pas d'article. */}
+      <JournalCards
+        articles={journalArticles}
+        eyebrow={copy.journalEyebrow}
+        title={copy.journalTitle}
+        readLabel={copy.journalRead}
+      />
 
       <ArticleEnd />
 
