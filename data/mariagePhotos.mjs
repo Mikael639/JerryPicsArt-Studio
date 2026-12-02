@@ -114,6 +114,22 @@ export const MARIAGE_PHOTOS = {
         en: "Portrait of the smiling bride, wearing a braided crown and traditional necklaces.",
       },
     },
+    {
+      original: "WeddingTraditionnelOritse&Danielle_JPA-571",
+      file: "mariage-traditionnel-maries-enlaces-bord-de-lac",
+      alt: {
+        fr: "Les mariés enlacés en tenues traditionnelles ocre et rouge, couronnes tressées, au bord d'un lac.",
+        en: "The newlyweds embracing in traditional ochre and red outfits and braided crowns, beside a lake.",
+      },
+    },
+    {
+      original: "DotSC_JPA-8",
+      file: "mariage-traditionnel-gateau-coeur-dore-sourire",
+      alt: {
+        fr: "Le profil d'une femme souriante vu à travers un cœur doré découpé dans un gâteau de mariage.",
+        en: "The profile of a smiling woman seen through a gilded heart cut into a wedding cake.",
+      },
+    },
   ],
   portrait: [
     {
@@ -182,6 +198,38 @@ export const MARIAGE_PHOTOS = {
         en: "The newlyweds look at each other laughing, the groom in a striped suit and orange scarf.",
       },
     },
+    {
+      original: "WeddingLauriane&Ruben_JPA-1177",
+      file: "mariage-cocktail-marie-fou-rire-invites-noir-et-blanc",
+      alt: {
+        fr: "Le marié éclate de rire au milieu des invités, lors de la réception, en noir et blanc.",
+        en: "The groom bursts out laughing among the guests at the reception, in black and white.",
+      },
+    },
+    {
+      original: "WeddingLauriane&Ruben_JPA-525",
+      file: "mariage-cocktail-maries-bar-verre-de-vin-noir-et-blanc",
+      alt: {
+        fr: "Les mariés au bar de la réception, un verre de vin à la main, devant une bibliothèque, en noir et blanc.",
+        en: "The newlyweds at the reception bar, glass of wine in hand, in front of a bookcase, in black and white.",
+      },
+    },
+    {
+      original: "WeddingLauriane&Ruben_JPA-510",
+      file: "mariage-cocktail-maries-comptoir-bar-bibliotheque",
+      alt: {
+        fr: "Les mariés complices au comptoir d'un bar en bois, sous un lustre, pendant le cocktail.",
+        en: "The newlyweds at the counter of a wooden bar, beneath a chandelier, during the cocktail hour.",
+      },
+    },
+    {
+      original: "WeddingLauriane&Ruben_JPA-495",
+      file: "mariage-cocktail-mariee-bouquet-roses-blanches-couloir",
+      alt: {
+        fr: "La mariée cache son sourire derrière un bouquet de roses blanches, contre son époux, dans un couloir aux cadres photo.",
+        en: "The bride hides her smile behind a bouquet of white roses, leaning on her husband, in a corridor of framed photographs.",
+      },
+    },
   ],
   soiree: [
     {
@@ -214,6 +262,22 @@ export const MARIAGE_PHOTOS = {
       alt: {
         fr: "Le reflet des mariés dans un miroir doré, le marié embrassant le cou de la mariée.",
         en: "The newlyweds' reflection in a gilded mirror, the groom kissing the bride's neck.",
+      },
+    },
+    {
+      original: "WeddingCivilThePoueny's_JPA-626",
+      file: "mariage-soiree-gateau-deux-etages-tour-eiffel-nuit",
+      alt: {
+        fr: "Le gâteau de mariage à deux étages et deux flûtes de champagne, devant la Tour Eiffel illuminée de nuit.",
+        en: "The two-tier wedding cake and two champagne flutes, in front of the Eiffel Tower lit up at night.",
+      },
+    },
+    {
+      original: "WeddingJaya&StephaneDay2_JPA-132",
+      file: "mariage-soiree-entree-mariee-allee-glycines-invites",
+      alt: {
+        fr: "La mariée et son accompagnateur s'avancent sur un tapis blanc sous des guirlandes de glycines, entourés d'invités qui applaudissent.",
+        en: "The bride and her escort walk along a white carpet beneath garlands of wisteria, surrounded by applauding guests.",
       },
     },
   ],
