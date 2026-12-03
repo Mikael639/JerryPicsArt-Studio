@@ -3,9 +3,10 @@
 import { useEffect, useState } from "react";
 import { getOffersAdminAction, saveOffersAction } from "../../app/admin/photos/actions";
 
-// Textes & réglages > Tarifs & FAQ : formules, note sous les tarifs, formules dans la durée (Entreprises) et
-// questions fréquentes des pages Entreprises, Événements et Mariage, en français et en anglais.
+// Textes & réglages > Tarifs & FAQ : formules, note sous les tarifs, formules dans la durée (Entreprises), étapes
+// « Comment ça se passe », « À la une » (Signature) et questions fréquentes, en français et en anglais.
 const PAGES = [
+  { id: "signature", label: "Signature", feature: true },
   { id: "entreprises", label: "Entreprises & lieux", longTerm: true },
   { id: "evenements", label: "Événements" },
   { id: "mariage", label: "Mariage" },
@@ -50,7 +51,7 @@ function ItemTools({ list, index, onChange }) {
 
 export default function AdminOffersEditor({ onStatus, onError }) {
   const [data, setData] = useState(null);
-  const [page, setPage] = useState("entreprises");
+  const [page, setPage] = useState("signature");
   const [lang, setLang] = useState("fr");
   const [dirtyPages, setDirtyPages] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
@@ -121,6 +122,50 @@ export default function AdminOffersEditor({ onStatus, onError }) {
         </div>
       </div>
 
+      {/* À la une (Signature) : la série mise en avant comme un sujet de couverture. */}
+      {config.feature && current.feature ? (
+        <section className="space-y-3">
+          <h3 className="font-serif text-2xl">À la une</h3>
+          <p className="text-sm text-ink/60">
+            La photo se choisit dans Vitrine du site &gt; Pages du site &gt; « Signature · Photo À la une ».
+          </p>
+          <div className="grid gap-3 rounded-xl border border-line/15 bg-paper/50 p-4 md:grid-cols-2">
+            {[
+              ["eyebrow", "Petit titre (ex. À la une)", 60],
+              ["title", "Titre", 160],
+              ["credits", "Ligne de crédits", 200],
+              ["linkLabel", "Texte du lien (ex. Voir la série)", 60],
+            ].map(([key, label, max]) => (
+              <Field key={key} label={label}>
+                <input
+                  value={current.feature[key] || ""}
+                  maxLength={max}
+                  onChange={(event) => update("feature", { ...current.feature, [key]: event.target.value })}
+                  className={inputClass}
+                />
+              </Field>
+            ))}
+            <Field label="Texte" wide>
+              <textarea
+                rows={3}
+                value={current.feature.text || ""}
+                maxLength={600}
+                onChange={(event) => update("feature", { ...current.feature, text: event.target.value })}
+                className={inputClass}
+              />
+            </Field>
+            <Field label="Série vers laquelle mène le lien (identifiant, ex. campagnes)">
+              <input
+                value={current.feature.link || ""}
+                maxLength={80}
+                onChange={(event) => update("feature", { ...current.feature, link: event.target.value.trim().toLowerCase() })}
+                className={inputClass}
+              />
+            </Field>
+          </div>
+        </section>
+      ) : null}
+
       {/* Formules */}
       <section className="space-y-3">
         <h3 className="font-serif text-2xl">Formules</h3>
@@ -133,7 +178,7 @@ export default function AdminOffersEditor({ onStatus, onError }) {
                   <Field label="Nom">
                     <input value={offer.titre} maxLength={60} onChange={(event) => setOffer({ titre: event.target.value })} className={inputClass} />
                   </Field>
-                  <Field label="Prix (ex. 1 750 €)">
+                  <Field label="Prix (ex. 1 750 € ou Sur devis)">
                     <input value={offer.prix} maxLength={60} onChange={(event) => setOffer({ prix: event.target.value })} className={inputClass} />
                   </Field>
                 </div>
@@ -200,6 +245,31 @@ export default function AdminOffersEditor({ onStatus, onError }) {
           </button>
         </section>
       ) : null}
+
+      {/* Comment ça se passe */}
+      <section className="space-y-3">
+        <h3 className="font-serif text-2xl">Comment ça se passe (étapes)</h3>
+        {(current.steps || []).map((item, index) => {
+          const setItem = (patch) => update("steps", current.steps.map((entry, i) => (i === index ? { ...entry, ...patch } : entry)));
+          return (
+            <div key={index} className="grid gap-3 rounded-xl border border-line/15 bg-paper/50 p-4 md:grid-cols-3">
+              <Field label={`Étape ${String(index + 1).padStart(2, "0")}`}>
+                <input value={item.titre} maxLength={80} onChange={(event) => setItem({ titre: event.target.value })} className={inputClass} />
+              </Field>
+              <label className="block space-y-1.5 md:col-span-2">
+                <span className="text-xs uppercase tracking-[0.18em] text-ink/50">Texte</span>
+                <textarea rows={2} value={item.texte || ""} maxLength={400} onChange={(event) => setItem({ texte: event.target.value })} className={inputClass} />
+              </label>
+              <div className="md:col-span-3">
+                <ItemTools list={current.steps} index={index} onChange={(list) => update("steps", list)} />
+              </div>
+            </div>
+          );
+        })}
+        <button type="button" className={smallButton} onClick={() => update("steps", [...(current.steps || []), { titre: "", texte: "" }])}>
+          Ajouter une étape
+        </button>
+      </section>
 
       {/* Questions fréquentes */}
       <section className="space-y-3">

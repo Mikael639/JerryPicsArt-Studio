@@ -30,6 +30,11 @@ const PAGE_SLOTS = [
   { id: "menu", label: "Photo du menu", hint: "Aperçu quand on survole le menu" },
 ];
 
+// Emplacements propres à une page.
+const EXTRA_PAGE_SLOTS = {
+  signature: [{ id: "une", label: "Photo À la une", hint: "La série mise en avant sous la couverture (textes : Tarifs & FAQ)" }],
+};
+
 const PAGE_LABELS = { signature: "Signature", evenements: "Événements", entreprises: "Entreprises & lieux" };
 function Slot({ title, hint, currentSrc, isChosen, autoLabel, busy, onChange, onReset }) {
   return (
@@ -133,7 +138,7 @@ export default function AdminVitrine({
         </p>
         <ul className="grid gap-3 lg:grid-cols-2">
           {PAGES.flatMap((page) =>
-            PAGE_SLOTS.map((slot) => {
+            [...PAGE_SLOTS, ...(EXTRA_PAGE_SLOTS[page.id] || [])].map((slot) => {
               const key = `${page.id}:${slot.id}`;
               const chosen = vitrine.pages?.[key];
               return (

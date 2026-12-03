@@ -35,9 +35,12 @@ export default function OfferCards({ offers, columns = "md:grid-cols-3", feature
               ) : null}
             </div>
             <p className="mt-6">
-              <span className={`block text-[11px] font-bold uppercase tracking-[0.24em] ${featured ? "text-paper/50" : "text-ink/45"}`}>
-                {copy.from}
-              </span>
+              {/* « À partir de » seulement devant un montant (pas devant « Sur devis »). */}
+              {/^\d/.test(offer.prix || "") ? (
+                <span className={`block text-[11px] font-bold uppercase tracking-[0.24em] ${featured ? "text-paper/50" : "text-ink/45"}`}>
+                  {copy.from}
+                </span>
+              ) : null}
               <span className="font-serif text-5xl tracking-tight">{offer.prix}</span>
             </p>
             {offer.description ? (
