@@ -13,7 +13,6 @@ import {
   PartnersSection,
   StatsSection,
 } from "./homeShared";
-import ArticleEnd from "../ui/ArticleEnd";
 import Steps from "../ui/Steps";
 import Testimonials from "../ui/Testimonials";
 import ContactBlock from "../ui/ContactBlock";
@@ -563,8 +562,9 @@ export default function HomePageExperience({
       </section>
 
       {/* Le Journal : trois récits (un mariage, un événement, une marque). Rien tant qu'il n'y a pas d'article. */}
-      {/* Sur le fond sombre de la fin de l'accueil : couleurs inversées (texte clair), comme les autres pages. */}
-      <div className="dark-chapter">
+      {/* Sur le fond sombre de la fin de l'accueil : couleurs inversées (texte clair), comme les autres pages.
+          mb-0 : le bloc contact suit de près (sa propre marge suffit), sans grand vide entre les deux. */}
+      <div className="dark-chapter mb-0">
         <JournalCards
           articles={journalArticles}
           eyebrow={copy.journalEyebrow}
@@ -572,8 +572,6 @@ export default function HomePageExperience({
           readLabel={copy.journalRead}
         />
       </div>
-
-      <ArticleEnd />
 
       {/* « Parlons de votre projet » : en fin de page, juste avant le pied de page. */}
       <ContactBlock
