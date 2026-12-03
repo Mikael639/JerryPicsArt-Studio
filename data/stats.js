@@ -21,8 +21,8 @@ export const stats = [
   {
     prefixe: "",
     valeur: 2,
-    suffixe: " Stade de France",
-    libelle: "les deux concerts de Fally Ipupa, pour Taptap Send",
+    suffixe: " concerts",
+    libelle: "au Stade de France, Fally Ipupa pour Taptap Send",
     precision: "",
   },
 ];
