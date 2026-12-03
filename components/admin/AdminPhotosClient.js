@@ -17,21 +17,16 @@ import {
   refreshAdminPhotosAction,
 } from "../../app/admin/photos/actions";
 import { compressImageFiles, formatFileSize } from "../../lib/imageCompression";
-import AdminAboutEditor from "./AdminAboutEditor";
 import AdminContentEditor from "./AdminContentEditor";
-import AdminUniversEditor from "./AdminUniversEditor";
 import AdminHelp from "./AdminHelp";
-import AdminClientsEditor from "./AdminClientsEditor";
-import AdminB2bDeck from "./AdminB2bDeck";
+import AdminSitePages from "./AdminSitePages";
 import AdminJournalEditor from "./AdminJournalEditor";
-import AdminOffersEditor from "./AdminOffersEditor";
 import AdminCategoryManager from "./AdminCategoryManager";
 import AdminDashboard from "./AdminDashboard";
 import AdminFeedback from "./AdminFeedback";
 import AdminLoginForm from "./AdminLoginForm";
 import AdminMessagesPanel from "./AdminMessagesPanel";
 import AdminPhotosTable from "./AdminPhotosTable";
-import AdminSiteTextEditor from "./AdminSiteTextEditor";
 import AdminThemeGuide from "./AdminThemeGuide";
 import AdminDriveImport from "./AdminDriveImport";
 import AdminReviewInvitationForm from "./AdminReviewInvitationForm";
@@ -45,15 +40,7 @@ import {
 } from "./constants";
 
 const settingsSubTabs = [
-  { id: "accueil", label: "Page d'accueil", description: "Titre, sous-titre et cartes de l'accueil" },
-  { id: "a-propos", label: "Page À propos", description: "Biographie, histoire, valeurs et manifeste" },
-  { id: "chiffres", label: "Chiffres", description: "Séries livrées, événements, marques" },
-  { id: "references", label: "Références", description: "Personnalités, maisons, médias et lieux" },
   { id: "series", label: "Textes des séries", description: "Phrase de contexte sous chaque série" },
-  { id: "clients", label: "Logos clients", description: "Bande « Ils nous ont fait confiance » (Accueil, Entreprises & lieux, Événements)" },
-  { id: "tarifs", label: "Tarifs & FAQ", description: "Formules, prix et questions fréquentes (Signature, Événements, Mariage, Entreprises)" },
-  { id: "dossier-b2b", label: "Dossier B2B", description: "PDF envoyé par e-mail aux entreprises" },
-  { id: "univers", label: "Textes des univers", description: "Titre, crédits et phrase de contexte de chaque univers" },
   { id: "themes", label: "Catégories & guide", description: "Ajouter une catégorie, pages du site" },
 ];
 
@@ -95,7 +82,7 @@ export default function AdminPhotosClient({
   const [fileInputKey, setFileInputKey] = useState(0);
   const [activeTab, setActiveTab] = useState("photos");
   const [selectedUniverse, setSelectedUniverse] = useState("all");
-  const [settingsSubTab, setSettingsSubTab] = useState("accueil");
+  const [settingsSubTab, setSettingsSubTab] = useState("series");
   const [showScrollTop, setShowScrollTop] = useState(false);
 
   useEffect(() => {
@@ -117,6 +104,8 @@ export default function AdminPhotosClient({
 
   const mainTabs = [
     { id: "overview", label: "Vue d'ensemble" },
+    // « Pages du site » : tout ce qui concerne une page (photos, textes, tarifs), au même endroit.
+    { id: "pages", label: "Pages du site" },
     { id: "photos", label: "Photothèque", badge: photos.length },
     { id: "upload", label: "Ajouter des photos" },
     {
@@ -129,7 +118,7 @@ export default function AdminPhotosClient({
     },
     { id: "reviews", label: "Témoignages & avis" },
     { id: "journal", label: "Journal" },
-    { id: "settings", label: "Textes & réglages" },
+    { id: "settings", label: "Réglages" },
   ];
 
   function openUniverseInPhototheque(universeId) {
@@ -519,7 +508,7 @@ export default function AdminPhotosClient({
       {/* NAVIGATION PRINCIPALE : ruban horizontal glissant sur téléphone, grille sur tablette et ordinateur */}
       <nav
         aria-label="Sections de l'administration"
-        className="no-scrollbar sticky top-2 z-30 flex snap-x scroll-px-2 items-center gap-1.5 overflow-x-auto rounded-2xl border border-line/15 bg-white/90 p-1.5 shadow-[0_8px_30px_rgba(12,10,8,0.06)] backdrop-blur-md sm:grid sm:grid-cols-3 sm:overflow-visible lg:grid-cols-6"
+        className="no-scrollbar sticky top-2 z-30 flex snap-x scroll-px-2 items-center gap-1.5 overflow-x-auto rounded-2xl border border-line/15 bg-white/90 p-1.5 shadow-[0_8px_30px_rgba(12,10,8,0.06)] backdrop-blur-md sm:grid sm:grid-cols-4 sm:overflow-visible lg:grid-cols-8"
       >
         {mainTabs.map((tab) => {
           const active = activeTab === tab.id;
@@ -560,11 +549,11 @@ export default function AdminPhotosClient({
 
       <AdminFeedback errorMessage={errorMessage} statusMessage={statusMessage} />
 
-      {/* Aide de la section ouverte (Textes & réglages : sous la barre des sous-onglets). */}
+      {/* Aide de la section ouverte (Réglages : sous la barre des sous-onglets). */}
       {activeTab !== "settings" ? (
         <AdminHelp
           id={
-            activeTab === "photos" && ["vitrine", "hero", "univers", "drafts"].includes(selectedUniverse)
+            activeTab === "photos" && ["hero", "univers", "drafts"].includes(selectedUniverse)
               ? `photos:${selectedUniverse}`
               : activeTab
           }
@@ -599,13 +588,6 @@ export default function AdminPhotosClient({
           selectedUniverse={selectedUniverse}
           setSelectedUniverse={setSelectedUniverse}
           universList={content.universList}
-          vitrine={content.vitrine}
-          pageDefaults={content.pageDefaults}
-          layout={content.layout}
-          onLayoutSaved={(data) =>
-            setContent((current) => ({ ...current, layout: data.layout, universList: data.universList }))
-          }
-          onVitrineChange={(vitrine) => setContent((current) => ({ ...current, vitrine }))}
           onUniversListChange={(universList) => setContent((current) => ({ ...current, universList }))}
           onStatus={setStatusMessage}
           onError={setErrorMessage}
@@ -659,10 +641,32 @@ export default function AdminPhotosClient({
         </div>
       ) : null}
 
+      {/* PAGES DU SITE : tout ce qui concerne une page, rangé au même endroit. */}
+      {activeTab === "pages" ? (
+        <AdminSitePages
+          photos={photos}
+          content={content}
+          setContent={setContent}
+          homeCopy={homeCopy}
+          setHomeCopy={setHomeCopy}
+          onSaveHomeCopy={handleSaveHomeCopy}
+          aboutCopy={aboutCopy}
+          onSaveAboutCopy={handleSaveAboutCopy}
+          isSaving={isSavingSettings}
+          onOpenHero={() => {
+            setSelectedUniverse("hero");
+            setActiveTab("photos");
+          }}
+          onOpenTab={setActiveTab}
+          onStatus={setStatusMessage}
+          onError={setErrorMessage}
+        />
+      ) : null}
+
       {/* ONGLET JOURNAL : ARTICLES ET ÉTUDES DE CAS */}
       {activeTab === "journal" ? <AdminJournalEditor onStatus={setStatusMessage} onError={setErrorMessage} /> : null}
 
-      {/* ONGLET 6 : TEXTES & RÉGLAGES (AVEC SOUS-ONGLETS) */}
+      {/* ONGLET RÉGLAGES : textes des séries, catégories (le reste est dans « Pages du site ») */}
       {activeTab === "settings" ? (
         <div className="space-y-6">
           <div className="space-y-3 rounded-2xl border border-line/15 bg-white/75 p-4">
@@ -689,67 +693,10 @@ export default function AdminPhotosClient({
           </div>
           <AdminHelp id={settingsSubTab} />
 
-          {settingsSubTab === "accueil" ? (
-            <AdminSiteTextEditor
-              homeCopy={homeCopy}
-              setHomeCopy={setHomeCopy}
-              onSave={handleSaveHomeCopy}
-              isSaving={isSavingSettings}
-            />
-          ) : null}
-
-          {settingsSubTab === "a-propos" ? (
-            <AdminAboutEditor
-              aboutCopy={aboutCopy}
-              onSave={handleSaveAboutCopy}
-              isSaving={isSavingSettings}
-            />
-          ) : null}
-
-          {settingsSubTab === "chiffres" ? (
-            <AdminContentEditor
-              kind="stats"
-              initialItems={content.stats}
-              onStatus={setStatusMessage}
-              onError={setErrorMessage}
-            />
-          ) : null}
-
-          {settingsSubTab === "references" ? (
-            <AdminContentEditor
-              kind="references"
-              initialItems={content.references}
-              onStatus={setStatusMessage}
-              onError={setErrorMessage}
-            />
-          ) : null}
-
           {settingsSubTab === "series" ? (
             <AdminContentEditor
               kind="seriesNotes"
               initialItems={content.seriesList}
-              onStatus={setStatusMessage}
-              onError={setErrorMessage}
-            />
-          ) : null}
-
-          {settingsSubTab === "tarifs" ? <AdminOffersEditor onStatus={setStatusMessage} onError={setErrorMessage} /> : null}
-
-          {settingsSubTab === "dossier-b2b" ? <AdminB2bDeck onStatus={setStatusMessage} onError={setErrorMessage} /> : null}
-
-          {settingsSubTab === "clients" ? (
-            <AdminClientsEditor
-              initialItems={content.clients || []}
-              onStatus={setStatusMessage}
-              onError={setErrorMessage}
-            />
-          ) : null}
-
-          {settingsSubTab === "univers" ? (
-            <AdminUniversEditor
-              mode="texts"
-              initialUniversList={content.universList}
-              onListChange={(universList) => setContent((current) => ({ ...current, universList }))}
               onStatus={setStatusMessage}
               onError={setErrorMessage}
             />

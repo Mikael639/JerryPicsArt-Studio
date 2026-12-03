@@ -41,9 +41,9 @@ export const wordRevealVariant = {
 };
 
 // Chiffres affichés en dur (jamais « 0+ ») ; un chiffre à 0 est masqué. Source : data/stats.js
-export function StatsSection({ reduceMotion, items = defaultStats }) {
+export function StatsSection({ reduceMotion, items = defaultStats, copy: copyOverride }) {
   const { lang } = useLanguage();
-  const copy = HOME_PAGE_COPY[lang] || HOME_PAGE_COPY.fr;
+  const copy = copyOverride || HOME_PAGE_COPY[lang] || HOME_PAGE_COPY.fr;
   const visibleItems = items.filter((item) => item.valeur > 0).map((item) => translateStat(item, lang));
   if (!visibleItems.length) return null;
 
@@ -178,9 +178,9 @@ export function useMarqueeSlowdown(trackRef, containerRef, slowRate = 0.3) {
   }, [trackRef, containerRef, slowRate]);
 }
 
-export function PartnersSection({ reduceMotion, items: source }) {
+export function PartnersSection({ reduceMotion, items: source, copy: copyOverride }) {
   const { lang } = useLanguage();
-  const copy = HOME_PAGE_COPY[lang] || HOME_PAGE_COPY.fr;
+  const copy = copyOverride || HOME_PAGE_COPY[lang] || HOME_PAGE_COPY.fr;
   // Seuls les logos avec une image s'affichent ici (une marque sans logo reste en texte sur les autres pages).
   const fromAdmin = (source || []).filter((client) => client.logo && client.width && client.height);
   const items = fromAdmin.length ? fromAdmin : partners.map((partner) => ({ ...partner, light: true }));

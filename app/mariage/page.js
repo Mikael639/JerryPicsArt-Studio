@@ -62,6 +62,8 @@ export default async function MariagePage() {
   const chapters = Object.keys(MARIAGE_CHAPITRES).map((key, index) => ({
     key,
     ...copy.chapters[index],
+    // Heure, titre et phrase modifiés dans l'administration (Vitrine du site > Journée de mariage), sinon ceux d'origine.
+    ...(vitrine.weddingTexts[key]?.[lang] || {}),
     // Ordre de priorité : choix fait dans l'administration, puis sélection de Jerry (data/mariagePhotos.mjs), puis photos d'origine.
     photos: vitrine.wedding[key]?.length
       ? vitrine.wedding[key].map((photo, position) => ({ id: `vitrine-${key}-${position}`, ...photo }))

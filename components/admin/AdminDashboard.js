@@ -91,10 +91,10 @@ export default function AdminDashboard({
       color: needsReply > 0 ? "text-amber-700" : "text-emerald-700",
     },
     {
-      label: "Pages & textes",
-      value: "Éditeur",
-      sub: "Accueil, À propos & thèmes",
-      onClick: () => onSelectTab("settings"),
+      label: "Pages du site",
+      value: "6 pages",
+      sub: "Photos, textes et tarifs de chaque page",
+      onClick: () => onSelectTab("pages"),
       color: "text-ink",
     },
   ];

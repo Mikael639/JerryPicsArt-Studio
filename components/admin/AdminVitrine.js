@@ -64,7 +64,11 @@ function Slot({ title, hint, currentSrc, isChosen, autoLabel, busy, onChange, on
   );
 }
 
+// only : blocs à afficher (« doors », « pages », « covers », « hero », « wedding », « layout ») ; page : n'afficher que
+// les photos de cette page (« Pages du site »). Sans ces réglages : toute la vitrine, comme avant.
 export default function AdminVitrine({
+  only,
+  page: onlyPage,
   photos,
   universList,
   vitrine,
@@ -101,19 +105,25 @@ export default function AdminVitrine({
     save(kind, key, { ...photo, ...size });
   }
 
+  const show = (block) => !only || only.includes(block);
   const groups = Object.entries(PAGE_LABELS)
+    .filter(([page]) => !onlyPage || page === onlyPage)
     .map(([page, label]) => ({ page, label, items: universList.filter((univers) => univers.page === page) }))
     .filter((group) => group.items.length);
+  const pages = PAGES.filter((page) => !onlyPage || page.id === onlyPage);
 
   return (
     <div className="space-y-8">
-      <p className="text-sm leading-relaxed text-ink/65">
-        Choisissez ici les photos mises en avant sur l&apos;accueil. Toutes les photos du site sont proposées. Sans choix,
-        le site garde sa sélection automatique.
-      </p>
+      {only ? null : (
+        <p className="text-sm leading-relaxed text-ink/65">
+          Choisissez ici les photos mises en avant sur l&apos;accueil. Toutes les photos du site sont proposées. Sans choix,
+          le site garde sa sélection automatique.
+        </p>
+      )}
 
+      {show("doors") ? (
       <section className="space-y-3">
-        <h2 className="font-serif text-2xl">Cartes « Ce que je photographie »</h2>
+        <h2 className={only ? "sr-only" : "font-serif text-2xl"}>Cartes « Ce que je photographie »</h2>
         <ul className="grid gap-3 lg:grid-cols-2">
           {DOORS.map((door) => (
             <Slot
@@ -130,14 +140,16 @@ export default function AdminVitrine({
           ))}
         </ul>
       </section>
+      ) : null}
 
+      {show("pages") ? (
       <section className="space-y-3">
-        <h2 className="font-serif text-2xl">Pages du site</h2>
-        <p className="text-sm leading-relaxed text-ink/65">
+        <h2 className={only ? "sr-only" : "font-serif text-2xl"}>Pages du site</h2>
+        <p className={only ? "hidden" : "text-sm leading-relaxed text-ink/65"}>
           La grande photo en haut de chaque page et celle qui s&apos;affiche dans le menu.
         </p>
         <ul className="grid gap-3 lg:grid-cols-2">
-          {PAGES.flatMap((page) =>
+          {pages.flatMap((page) =>
             [...PAGE_SLOTS, ...(EXTRA_PAGE_SLOTS[page.id] || [])].map((slot) => {
               const key = `${page.id}:${slot.id}`;
               const chosen = vitrine.pages?.[key];
@@ -158,10 +170,11 @@ export default function AdminVitrine({
           )}
         </ul>
       </section>
+      ) : null}
 
-      {groups.map((group) => (
+      {show("covers") ? groups.map((group) => (
         <section key={group.page} className="space-y-3">
-          <h2 className="font-serif text-2xl">Couvertures · {group.label}</h2>
+          <h2 className={only ? "sr-only" : "font-serif text-2xl"}>Couvertures · {group.label}</h2>
           <ul className="grid gap-3 lg:grid-cols-2">
             {group.items.map((univers) => {
               const chosen = vitrine.covers[univers.slug];
@@ -182,10 +195,11 @@ export default function AdminVitrine({
             })}
           </ul>
         </section>
-      ))}
+      )) : null}
 
+      {show("hero") ? (
       <section className="space-y-3">
-        <h2 className="font-serif text-2xl">Diaporama de l&apos;accueil</h2>
+        <h2 className={only ? "sr-only" : "font-serif text-2xl"}>Diaporama de l&apos;accueil</h2>
         <p className="text-sm leading-relaxed text-ink/65">
           Les {maxHeroPhotoCount} photos du diaporama se choisissent avec la case « Diaporama accueil » de chaque photo.
         </p>
@@ -193,12 +207,15 @@ export default function AdminVitrine({
           Gérer le diaporama
         </button>
       </section>
+      ) : null}
 
+      {show("wedding") ? (
       <section className="space-y-3">
-        <h2 className="font-serif text-2xl">Journée de mariage</h2>
+        <h2 className={only ? "sr-only" : "font-serif text-2xl"}>Journée de mariage</h2>
         <p className="text-sm leading-relaxed text-ink/65">
-          Les photos de chaque moment de la page Mariage, de 9 h à 22 h. Ajoutez, retirez et réordonnez, puis enregistrez
-          l&apos;étape. « Photos d&apos;origine » revient à la sélection actuelle du site.
+          Les photos et les textes de chaque moment de la page Mariage, de 9 h à 22 h. Ajoutez, retirez et réordonnez les
+          photos, puis enregistrez l&apos;étape. « Photos d&apos;origine » revient à la sélection actuelle du site. Les textes
+          (heure, titre, phrase, en français et en anglais) se modifient dans « Textes de l&apos;étape ».
         </p>
         <AdminWeddingDay
           photos={photos}
@@ -209,10 +226,11 @@ export default function AdminVitrine({
           onError={onError}
         />
       </section>
+      ) : null}
 
-      {layout ? (
+      {layout && show("layout") ? (
         <section className="space-y-3">
-          <h2 className="font-serif text-2xl">Ordre et affichage</h2>
+          <h2 className={only ? "sr-only" : "font-serif text-2xl"}>Ordre et affichage</h2>
           <p className="text-sm leading-relaxed text-ink/65">
             L&apos;ordre des cartes de l&apos;accueil, celles qui s&apos;affichent, et l&apos;ordre des univers de chaque page.
           </p>

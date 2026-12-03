@@ -49,9 +49,10 @@ function ItemTools({ list, index, onChange }) {
   );
 }
 
-export default function AdminOffersEditor({ onStatus, onError }) {
+// fixedPage : affiché dans « Pages du site », l'éditeur ne montre qu'une page (sans les boutons de choix de page).
+export default function AdminOffersEditor({ onStatus, onError, fixedPage }) {
   const [data, setData] = useState(null);
-  const [page, setPage] = useState("signature");
+  const [page, setPage] = useState(fixedPage || "signature");
   const [lang, setLang] = useState("fr");
   const [dirtyPages, setDirtyPages] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
@@ -92,7 +93,7 @@ export default function AdminOffersEditor({ onStatus, onError }) {
             les textes anglais actuels restent affichés.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className={`flex flex-wrap gap-2 ${fixedPage ? "hidden" : ""}`}>
           {PAGES.map((item) => (
             <button key={item.id} type="button" onClick={() => setPage(item.id)} className={pill(page === item.id)}>
               {item.label}
@@ -122,12 +123,53 @@ export default function AdminOffersEditor({ onStatus, onError }) {
         </div>
       </div>
 
+      {/* En-tête : les premiers textes de la page, à côté de la grande photo. */}
+      {current.intro ? (
+        <section className="space-y-3">
+          <h3 className="font-serif text-2xl">En-tête de la page</h3>
+          <p className="text-sm text-ink/60">
+            Les premiers textes de la page. La photo à côté se choisit dans le bloc « Photos de la page ». Un champ vide
+            reprend le texte d&apos;origine.
+          </p>
+          <div className="grid gap-3 rounded-xl border border-line/15 bg-paper/50 p-4 md:grid-cols-2">
+            {[
+              ["eyebrow", "Petit titre (au-dessus du titre)", 60],
+              ["title", "Titre", 160],
+              ["ctaLabel", "Texte du bouton", 60],
+            ].map(([key, label, max]) => (
+              <Field key={key} label={label}>
+                <input
+                  value={current.intro[key] || ""}
+                  maxLength={max}
+                  onChange={(event) => update("intro", { ...current.intro, [key]: event.target.value })}
+                  className={inputClass}
+                />
+              </Field>
+            ))}
+            {[
+              ["lead", "Accroche (sous le titre)", 400],
+              ["bridge", "Phrase de présentation", 600],
+            ].map(([key, label, max]) => (
+              <Field key={key} label={label} wide>
+                <textarea
+                  rows={2}
+                  value={current.intro[key] || ""}
+                  maxLength={max}
+                  onChange={(event) => update("intro", { ...current.intro, [key]: event.target.value })}
+                  className={inputClass}
+                />
+              </Field>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {/* À la une (Signature) : la série mise en avant comme un sujet de couverture. */}
       {config.feature && current.feature ? (
         <section className="space-y-3">
           <h3 className="font-serif text-2xl">À la une</h3>
           <p className="text-sm text-ink/60">
-            La photo se choisit dans Vitrine du site &gt; Pages du site &gt; « Signature · Photo À la une ».
+            La photo se choisit dans Pages du site &gt; Signature &gt; Photos de la page (« Photo À la une »).
           </p>
           <div className="grid gap-3 rounded-xl border border-line/15 bg-paper/50 p-4 md:grid-cols-2">
             {[

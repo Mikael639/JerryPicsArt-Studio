@@ -8,6 +8,22 @@ const DOORS = [
   { id: "entreprises", label: "Carte « Entreprises & lieux »" },
 ];
 
+// Titres des sections de l'accueil, dans l'ordre de la page. Champ vide = texte d'origine du site.
+const SECTION_GROUPS = [
+  { label: "« Ce que je photographie »", fields: [["doorsEyebrow", "Petit titre"], ["doorsTitle", "Titre"]] },
+  { label: "Univers", fields: [["universEyebrow", "Petit titre"], ["universTitle", "Titre"]] },
+  {
+    label: "À propos (aperçu)",
+    fields: [["aboutEyebrow", "Petit titre"], ["aboutTitle", "Titre"], ["aboutText", "Texte", true], ["aboutCta", "Texte du lien"]],
+  },
+  { label: "Logos", fields: [["partnersEyebrow", "Petit titre"], ["partnersTitle", "Titre"]] },
+  { label: "Chiffres", fields: [["statsEyebrow", "Petit titre"], ["statsTitle", "Titre"]] },
+  { label: "Témoignages", fields: [["testimonialsTitle", "Titre"]] },
+  { label: "Comment je travaille", fields: [["methodEyebrow", "Petit titre"], ["methodTitle", "Titre"]] },
+  { label: "Journal", fields: [["journalEyebrow", "Petit titre"], ["journalTitle", "Titre"]] },
+  { label: "Contact (bas de page)", fields: [["contactTitle", "Titre"], ["contactText", "Texte", true]] },
+];
+
 const fields = [
   { key: "heroTitle", label: "Titre principal de l'accueil (hero)", multiline: true },
   { key: "heroSubtitle", label: "Sous-titre de l'accueil (hero)", multiline: true },
@@ -19,7 +35,7 @@ export default function AdminSiteTextEditor({ homeCopy, setHomeCopy, onSave, isS
       <div>
         <h2 className="font-serif text-3xl">Textes du site</h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/65">
-          Le titre, le sous-titre et le texte des cartes de l&apos;accueil (version française), sans toucher au code.
+          Le titre, le sous-titre, le texte des cartes et les titres des sections de l&apos;accueil (version française).
         </p>
       </div>
 
@@ -67,6 +83,35 @@ export default function AdminSiteTextEditor({ homeCopy, setHomeCopy, onSave, isS
           ))}
         </div>
       </div>
+
+      <details className="space-y-3 border-t border-line/10 pt-5">
+        <summary className="cursor-pointer font-serif text-2xl">Titres des sections de l&apos;accueil</summary>
+        <p className="mt-2 text-sm text-ink/60">Dans l&apos;ordre de la page. Un champ vidé reprend le texte d&apos;origine.</p>
+        <div className="mt-4 space-y-4">
+          {SECTION_GROUPS.map((group) => (
+            <fieldset key={group.label} className="grid gap-3 rounded-xl border border-line/15 bg-paper/50 p-4 md:grid-cols-2">
+              <legend className="px-1 text-xs font-bold uppercase tracking-[0.18em] text-ink/55">{group.label}</legend>
+              {group.fields.map(([key, label, multiline]) => (
+                <label key={key} className={`space-y-1.5 ${multiline ? "md:col-span-2" : ""}`}>
+                  <span className="text-xs text-ink/60">{label}</span>
+                  <textarea
+                    rows={multiline ? 3 : 1}
+                    maxLength={600}
+                    value={homeCopy.sections?.[key] ?? HOME_PAGE_COPY.fr[key] ?? ""}
+                    onChange={(event) =>
+                      setHomeCopy((current) => ({
+                        ...current,
+                        sections: { ...(current.sections || {}), [key]: event.target.value },
+                      }))
+                    }
+                    className="w-full rounded-xl border border-line/25 bg-paper px-3 py-2 outline-none focus:border-accent"
+                  />
+                </label>
+              ))}
+            </fieldset>
+          ))}
+        </div>
+      </details>
 
       <div className="flex flex-wrap gap-3">
         <button

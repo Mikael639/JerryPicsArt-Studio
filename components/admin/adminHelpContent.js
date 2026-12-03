@@ -7,7 +7,20 @@ export const ADMIN_HELP = {
     title: "Vue d'ensemble",
     what: "Le tableau de bord : le nombre de photos, les demandes de devis en attente et un accès direct à chaque partie du site.",
     where: [],
-    tip: "Cliquez sur une carte pour aller directement aux photos de la section correspondante.",
+    tip: "Pour changer une photo ou un texte d'une page, passez par « Pages du site ». Les cartes ci-dessous mènent aux photos de chaque section.",
+  },
+  pages: {
+    title: "Pages du site",
+    what: "Tout ce qui concerne une page du site, rangé au même endroit : ses photos, ses textes, ses tarifs. Choisissez la page en haut, puis ouvrez le bloc voulu.",
+    where: [
+      { label: "Accueil", href: "/" },
+      { label: "Signature", href: "/signature" },
+      { label: "Événements", href: "/evenements" },
+      { label: "Mariage", href: "/mariage" },
+      { label: "Entreprises & lieux", href: "/entreprises" },
+      { label: "À propos", href: "/a-propos" },
+    ],
+    tip: "Changer une photo ici ne la supprime nulle part : elle reste dans la Photothèque. Les blocs sont dans l'ordre où ils apparaissent sur la page. « Voir la page sur le site » ouvre la page dans un nouvel onglet pour vérifier.",
   },
   photos: {
     title: "Photothèque",
@@ -19,16 +32,6 @@ export const ADMIN_HELP = {
       { label: "Entreprises & lieux", href: "/entreprises" },
     ],
     tip: "« Masquer » retire une photo du site sans la supprimer : vous pouvez la réafficher à tout moment. Une photo en « Brouillon » n'est visible que par vous.",
-  },
-  "photos:vitrine": {
-    title: "Vitrine du site",
-    what: "Les photos « choisies » qui représentent chaque page : la grande photo du haut, la couverture de chaque univers, la photo « À la une » de Signature.",
-    where: [
-      { label: "Accueil", href: "/" },
-      { label: "Signature", href: "/signature" },
-      { label: "Événements", href: "/evenements" },
-    ],
-    tip: "Changer une photo ici ne la supprime nulle part : elle reste dans la Photothèque.",
   },
   "photos:hero": {
     title: "Diaporama de l'accueil",
@@ -71,7 +74,7 @@ export const ADMIN_HELP = {
       { label: "Accueil (« Ils racontent »)", href: "/" },
       { label: "Mariage", href: "/mariage" },
     ],
-    tip: "Ne publiez un témoignage ou une photo de client qu'avec son accord.",
+    tip: "La photo d'un témoignage s'affiche à côté de son texte sur Mariage, et en petit rond sur l'accueil. Ne publiez un témoignage ou une photo de client qu'avec son accord.",
   },
   journal: {
     title: "Journal",
@@ -84,75 +87,11 @@ export const ADMIN_HELP = {
     ],
     tip: "Un récit n'apparaît sur le site que s'il a une photo de couverture et un titre.",
   },
-  accueil: {
-    title: "Page d'accueil",
-    what: "Le grand titre et le sous-titre du haut de l'accueil, et le texte des quatre cartes « Ce que je photographie ».",
-    where: [{ label: "Accueil", href: "/" }],
-    tip: "Ces textes sont en français. Si vous videz une carte, son texte d'origine revient.",
-  },
-  "a-propos": {
-    title: "Page À propos",
-    what: "Votre biographie, votre histoire, vos valeurs et votre manifeste.",
-    where: [{ label: "À propos", href: "/a-propos" }],
-    tip: "Des phrases courtes se lisent mieux, surtout sur téléphone.",
-  },
-  chiffres: {
-    title: "Chiffres",
-    what: "Les repères de votre parcours (« Depuis 2022 », « 8 pays »…).",
-    where: [
-      { label: "Accueil (« Ce que dit mon parcours »)", href: "/" },
-      { label: "À propos", href: "/a-propos" },
-    ],
-    tip: "Un chiffre à 0 n'est pas affiché. Les mots avant et après le chiffre s'écrivent dans « préfixe » et « suffixe ».",
-  },
-  references: {
-    title: "Références",
-    what: "Les personnalités, maisons, médias et lieux avec qui vous avez travaillé.",
-    where: [{ label: "À propos (« Ils sont passés devant mon objectif »)", href: "/a-propos" }],
-    tip: "Écrivez les noms exactement comme les marques les écrivent.",
-  },
   series: {
     title: "Textes des séries",
     what: "Une phrase de contexte sous le titre de chaque série (le lieu, l'ambiance, la maison).",
     where: [{ label: "Pages des séries", href: "/collections" }],
     tip: "Laissez vide pour ne rien afficher sous une série.",
-  },
-  clients: {
-    title: "Logos clients",
-    what: "La bande de logos « Ils nous ont fait confiance » (« Ils nous font confiance » sur l'accueil).",
-    where: [
-      { label: "Accueil", href: "/" },
-      { label: "Entreprises & lieux", href: "/entreprises" },
-      { label: "Événements", href: "/evenements" },
-    ],
-    tip: "Uniquement des logos officiels, de préférence au format PNG à fond transparent. Un logo blanc est assombri automatiquement pour rester visible.",
-  },
-  tarifs: {
-    title: "Tarifs & FAQ",
-    what: "Les formules et leurs prix, les étapes « Comment ça se passe » et les questions fréquentes de chaque page. Pour Signature, aussi le bloc « À la une ».",
-    where: [
-      { label: "Signature", href: "/signature" },
-      { label: "Événements", href: "/evenements" },
-      { label: "Mariage", href: "/mariage" },
-      { label: "Entreprises & lieux", href: "/entreprises" },
-    ],
-    tip: "Une page à la fois : modifiez le français et l'anglais, puis enregistrez. Un prix qui commence par un chiffre s'affiche avec « À partir de » ; écrivez « Sur devis » si besoin.",
-  },
-  "dossier-b2b": {
-    title: "Dossier B2B",
-    what: "Le PDF de présentation envoyé automatiquement par e-mail aux entreprises qui remplissent le formulaire.",
-    where: [{ label: "Entreprises & lieux", href: "/entreprises" }],
-    tip: "Le nouveau PDF remplace l'ancien pour tous les prochains envois.",
-  },
-  univers: {
-    title: "Textes des univers",
-    what: "Le titre, les crédits (ligne « Avec ») et la phrase de contexte de chaque univers.",
-    where: [
-      { label: "Signature", href: "/signature#series" },
-      { label: "Événements", href: "/evenements" },
-      { label: "Entreprises & lieux", href: "/entreprises" },
-    ],
-    tip: "Pour les photos des univers (ordre, déplacement), allez dans Photothèque > Photos des univers.",
   },
   themes: {
     title: "Catégories & guide",

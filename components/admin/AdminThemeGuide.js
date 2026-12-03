@@ -44,7 +44,7 @@ export default function AdminThemeGuide({ categories }) {
           </p>
           <p>
             <strong className="text-paper">Mise en avant</strong> choisit la photo des cartes « Ce que je photographie » de l&apos;accueil : une seule par
-            carte, la première cochée dans l&apos;ordre de la photothèque. Un choix fait dans « Vitrine du site » passe avant.
+            carte, la première cochée dans l&apos;ordre de la photothèque. Un choix fait dans Pages du site &gt; Accueil &gt; Photos des cartes passe avant.
           </p>
         </div>
       </article>
