@@ -105,12 +105,6 @@ export const ADMIN_HELP = {
     ],
     tip: "Un chiffre à 0 n'est pas affiché. Les mots avant et après le chiffre s'écrivent dans « préfixe » et « suffixe ».",
   },
-  references: {
-    title: "Références",
-    what: "Une liste en réserve des personnalités, maisons, médias et lieux avec qui vous avez travaillé. Elle n'est plus affichée sur le site depuis le retrait de la bande de noms ; les noms visibles sont ceux de la ligne « Avec » de chaque univers (Textes des univers).",
-    where: [],
-    tip: "Pour changer les noms affichés sous un univers, passez par « Textes des univers ».",
-  },
   series: {
     title: "Textes des séries",
     what: "Une phrase de contexte sous le titre de chaque série (le lieu, l'ambiance, la maison).",

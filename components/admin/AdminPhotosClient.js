@@ -48,7 +48,6 @@ const settingsSubTabs = [
   { id: "accueil", label: "Page d'accueil", description: "Titre, sous-titre et cartes de l'accueil" },
   { id: "a-propos", label: "Page À propos", description: "Biographie, histoire, valeurs et manifeste" },
   { id: "chiffres", label: "Chiffres", description: "Séries livrées, événements, marques" },
-  { id: "references", label: "Références", description: "Personnalités, maisons, médias et lieux" },
   { id: "series", label: "Textes des séries", description: "Phrase de contexte sous chaque série" },
   { id: "clients", label: "Logos clients", description: "Bande « Ils nous ont fait confiance » (Accueil, Entreprises & lieux, Événements)" },
   { id: "tarifs", label: "Tarifs & FAQ", description: "Formules, prix et questions fréquentes (Signature, Événements, Mariage, Entreprises)" },
@@ -710,15 +709,6 @@ export default function AdminPhotosClient({
             <AdminContentEditor
               kind="stats"
               initialItems={content.stats}
-              onStatus={setStatusMessage}
-              onError={setErrorMessage}
-            />
-          ) : null}
-
-          {settingsSubTab === "references" ? (
-            <AdminContentEditor
-              kind="references"
-              initialItems={content.references}
               onStatus={setStatusMessage}
               onError={setErrorMessage}
             />
