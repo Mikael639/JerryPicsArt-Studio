@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useState } from "react";
 import {
   addUniversPhotosAction,
+  moveUniversPhotoAction,
   removeUniversPhotoAction,
   replaceUniversPhotoAction,
   updateUniversAction,
@@ -20,7 +21,7 @@ function inputClass() {
   return "w-full rounded-xl border border-line/25 bg-paper px-3 py-2 text-sm outline-none focus:border-accent";
 }
 
-function UniversCard({ univers, mode, onSaved, onStatus, onError }) {
+function UniversCard({ univers, mode, targets = [], onSaved, onListReplaced, onStatus, onError }) {
   const [titre, setTitre] = useState(univers.titre);
   const [credits, setCredits] = useState(univers.credits);
   const [contexte, setContexte] = useState(univers.contexte);
@@ -143,6 +144,22 @@ function UniversCard({ univers, mode, onSaved, onStatus, onError }) {
     onStatus(result.message || "Photo supprimée.");
     const updated = Array.isArray(result.data) ? result.data.find((item) => item.slug === univers.slug) : null;
     if (updated) onSaved(updated, { silent: true });
+  }
+
+  // Déplace la photo vers un autre univers (même page ou autre page). Les autres réglages de cet univers
+  // non enregistrés sont conservés tant que la carte reste ouverte.
+  async function movePhoto(image, toSlug) {
+    if (!toSlug) return;
+    const destination = targets.find((item) => item.slug === toSlug);
+    if (!window.confirm(`Déplacer cette photo vers « ${destination?.label || toSlug} » ?`)) return;
+    onError("");
+    const result = await moveUniversPhotoAction(univers.slug, image.id, toSlug);
+    if (!result.ok) {
+      onError(result.message || "Impossible de déplacer la photo.");
+      return;
+    }
+    onStatus(`Photo déplacée vers « ${destination?.label || toSlug} ».`);
+    if (Array.isArray(result.data)) onListReplaced?.(result.data);
   }
 
   async function save() {
@@ -280,6 +297,23 @@ function UniversCard({ univers, mode, onSaved, onStatus, onError }) {
                       className="sr-only"
                     />
                   </label>
+                  {targets.length ? (
+                    <select
+                      value=""
+                      onChange={(event) => movePhoto(image, event.target.value)}
+                      aria-label="Déplacer cette photo vers un autre univers"
+                      className="max-w-[9.5rem] rounded-full border border-line/25 bg-transparent px-2 py-1 text-[11px] hover:border-ink"
+                    >
+                      <option value="">Déplacer vers…</option>
+                      {targets
+                        .filter((item) => item.slug !== univers.slug)
+                        .map((item) => (
+                          <option key={item.slug} value={item.slug}>
+                            {item.label}
+                          </option>
+                        ))}
+                    </select>
+                  ) : null}
                   <button
                     type="button"
                     onClick={() => removePhoto(image)}
@@ -329,6 +363,15 @@ function UniversCard({ univers, mode, onSaved, onStatus, onError }) {
 // scripts/import-univers.mjs (voir data/univers.js) ; cet écran ne fait que les organiser.
 export default function AdminUniversEditor({ initialUniversList = [], mode = "photos", onStatus, onError, onListChange }) {
   const [universList, setUniversList] = useState(initialUniversList);
+  // Après un déplacement, deux univers changent : toutes les cartes sont recréées avec la liste à jour.
+  const [version, setVersion] = useState(0);
+  const targets = universList.map((item) => ({ slug: item.slug, label: `${PAGE_LABELS[item.page] || item.page} · ${item.titre}` }));
+
+  function handleListReplaced(next) {
+    setUniversList(next);
+    setVersion((value) => value + 1);
+    onListChange?.(next);
+  }
 
   const grouped = ["signature", "evenements", "entreprises"]
     .map((page) => ({ page, items: universList.filter((item) => item.page === page) }))
@@ -355,7 +398,8 @@ export default function AdminUniversEditor({ initialUniversList = [], mode = "ph
         <h2 className="font-serif text-3xl">Univers</h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/65">
           Les univers affichés sur Signature, Événements et Entreprises & lieux. Réordonnez les photos, masquez-en
-          une sans la supprimer, choisissez la couverture et corrigez un texte alternatif. Pour ajouter de nouvelles
+          une sans la supprimer, choisissez la couverture, corrigez un texte alternatif ou déplacez une photo vers un autre
+          univers (« Déplacer vers… »). Un univers sans photo n&rsquo;apparaît plus sur le site. Pour ajouter de nouvelles
           photos, utilisez « Ajouter des photos » dans l&rsquo;univers voulu (sélection multiple, redimensionnement automatique) :
           pensez ensuite à corriger leur texte alternatif.
         </p>
@@ -366,7 +410,16 @@ export default function AdminUniversEditor({ initialUniversList = [], mode = "ph
           <p className="text-xs font-bold uppercase tracking-[0.22em] text-ink/45">{PAGE_LABELS[group.page]}</p>
           <div className="space-y-3">
             {group.items.map((univers) => (
-              <UniversCard key={univers.slug} univers={univers} mode={mode} onSaved={handleSaved} onStatus={onStatus} onError={onError} />
+              <UniversCard
+                key={`${univers.slug}-${version}`}
+                univers={univers}
+                mode={mode}
+                targets={targets}
+                onSaved={handleSaved}
+                onListReplaced={handleListReplaced}
+                onStatus={onStatus}
+                onError={onError}
+              />
             ))}
           </div>
         </div>

@@ -23,8 +23,8 @@ import { getAdminContent } from "../../../lib/adminContent";
 import { updateSiteContent } from "../../../lib/siteContent";
 import { updateLayout } from "../../../lib/layoutContent";
 import { setVitrinePhoto, setVitrineWedding } from "../../../lib/vitrineContent";
-import { getUniversOverrides, updateUniversOverride } from "../../../lib/universContent";
-import { getUniversList } from "../../../data/univers";
+import { getUniversOverrides, moveUniversPhoto, updateUniversOverride } from "../../../lib/universContent";
+import { getUniversList, redistributeUniversImages } from "../../../data/univers";
 import { deleteR2Object, isR2Configured, uploadR2Object } from "../../../lib/r2Storage";
 import { createB2bDeckUploadTicket, getB2bDeck, publishB2bDeck } from "../../../lib/b2bDeckStore";
 import { getJournalForAdmin, saveJournal } from "../../../lib/journalAdmin";
@@ -170,6 +170,39 @@ export async function uploadJournalPhotosAction(formData) {
     message: `${photos.length} photo(s) ajoutée(s)${failed.length ? `, ${failed.length} ignorée(s)` : ""}. Écrivez leur description puis enregistrez.`,
     data: photos,
   });
+}
+
+// Photo des personnes qui témoignent (Textes & réglages > Avis clients), affichée à côté de leur avis.
+export async function uploadTestimonialPhotoAction(formData) {
+  const cookieStore = await getAuthorizedCookieStore();
+  if (!cookieStore) return unauthorizedResult();
+  if (!isR2Configured()) return createActionResult({ ok: false, message: "Le stockage R2 n'est pas encore configuré." });
+
+  const file = formData.get("file");
+  if (!file || typeof file === "string" || !file.type?.startsWith("image/")) {
+    return createActionResult({ ok: false, message: "Veuillez choisir une image." });
+  }
+  if (file.size > MAX_UPLOAD_FILE_SIZE_BYTES) return createActionResult({ ok: false, message: "Le fichier dépasse la limite de 15 Mo." });
+
+  try {
+    const output = await sharp(Buffer.from(await file.arrayBuffer()))
+      .rotate()
+      .resize(1600, 1600, { fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 84 })
+      .toBuffer({ resolveWithObject: true });
+    const { publicUrl } = await uploadR2Object({
+      storagePath: `site/temoignages/avis-${crypto.randomUUID().slice(0, 8)}.webp`,
+      buffer: output.data,
+      contentType: "image/webp",
+    });
+    return createActionResult({
+      ok: true,
+      message: "Photo ajoutée. Enregistrez pour la publier.",
+      data: { src: publicUrl, width: output.info.width, height: output.info.height, alt: "" },
+    });
+  } catch {
+    return createActionResult({ ok: false, message: "Impossible de traiter cette photo." });
+  }
 }
 
 function unauthorizedResult(message = "Session expirée ou non autorisée.") {
@@ -647,9 +680,9 @@ export async function setVitrinePhotoAction(kind, key, photo) {
   if (!cookieStore) return unauthorizedResult();
 
   try {
-    const vitrine = await setVitrinePhoto(kind, toStringValue(key), photo ? { src: toStringValue(photo.src), alt: toStringValue(photo.alt) } : null);
+    const vitrine = await setVitrinePhoto(kind, toStringValue(key), photo ? { src: toStringValue(photo.src), alt: toStringValue(photo.alt), width: photo.width, height: photo.height } : null);
 
-    revalidateTag("site-settings");
+    updateTag("site-settings");
     revalidatePath("/", "layout");
     revalidateAdminViews();
     return createActionResult({ ok: true, message: photo ? "Photo enregistrée." : "Retour à la sélection automatique.", data: vitrine });
@@ -721,10 +754,25 @@ export async function uploadClientLogoAction(formData) {
       buffer,
       contentType: file.type,
     });
-    return createActionResult({ ok: true, message: "Logo envoyé.", data: { logo: publicUrl, width, height } });
+    const light = await isLightLogo(buffer);
+    return createActionResult({ ok: true, message: "Logo envoyé.", data: { logo: publicUrl, width, height, light } });
   } catch (error) {
     return createActionResult({ ok: false, message: error.message || "Impossible d'envoyer ce logo." });
   }
+}
+
+// Logo blanc sur fond transparent ? (pixels visibles presque tous clairs) : il faudra l'assombrir à l'affichage.
+async function isLightLogo(buffer) {
+  const { data, info } = await sharp(buffer).ensureAlpha().resize(200, 200, { fit: "inside" }).raw().toBuffer({ resolveWithObject: true });
+  let visible = 0;
+  let bright = 0;
+  for (let i = 0; i < data.length; i += info.channels) {
+    if (data[i + 3] < 128) continue;
+    visible += 1;
+    if (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2] > 200) bright += 1;
+  }
+  const transparent = visible < (data.length / info.channels) * 0.95;
+  return transparent && visible > 0 && bright / visible > 0.8;
 }
 
 const UNIVERS_MAX_SIDE = 2400;
@@ -749,8 +797,30 @@ function findUniversPhoto(slug, photoId, overrides) {
   const imported =
     !added &&
     !(current?.removed || []).includes(photoId) &&
-    Boolean(getUniversList().find((item) => item.slug === slug)?.images.some((image) => image.id === photoId));
+    // Photos importées du Drive, y compris celles venues d'un autre univers (« Déplacer vers… »).
+    Boolean(
+      redistributeUniversImages(getUniversList(), overrides)
+        .find((item) => item.slug === slug)
+        ?.images.some((image) => image.id === photoId)
+    );
   return { current, added, imported };
+}
+
+// Déplace une photo vers un autre univers, sur la même page ou une autre (Signature, Événements, Entreprises).
+export async function moveUniversPhotoAction(fromSlug, photoId, toSlug) {
+  const cookieStore = await getAuthorizedCookieStore();
+  if (!cookieStore) return unauthorizedResult();
+
+  try {
+    await moveUniversPhoto(toStringValue(fromSlug), toStringValue(photoId), toStringValue(toSlug), getUniversList());
+    revalidateTag("site-settings");
+    revalidatePath("/", "layout");
+    revalidateAdminViews();
+    const content = await getAdminContent();
+    return createActionResult({ ok: true, message: "Photo déplacée.", data: content.universList });
+  } catch (error) {
+    return createActionResult({ ok: false, message: error.message || "Impossible de déplacer cette photo." });
+  }
 }
 
 // Ajout de photos à un univers par envoi direct : redimensionnement à 2 400 px, envoi sur R2, enregistrement.

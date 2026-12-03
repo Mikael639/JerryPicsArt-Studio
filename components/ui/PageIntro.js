@@ -6,10 +6,14 @@ import TrackedLink from "./TrackedLink";
 
 // En-tête de page : H1 unique, accroche, phrase-pont et un seul bouton principal.
 // `image` (optionnel) ajoute une photo à droite sur grand écran, sous le texte sur mobile.
+// Une photo en paysage (dimensions connues) n'entre pas dans le cadre vertical de droite : elle passe sous le texte, en
+// grand format, au lieu d'être coupée.
 export default function PageIntro({ eyebrow, title, lead, bridge, cta, secondary, image, children }) {
+  const landscape = Boolean(image?.width && image?.height && image.width > image.height * 1.1);
+  const side = image && !landscape;
   return (
     <section className="mx-auto max-w-7xl px-4 pt-10 md:px-8 md:pt-16">
-      <div className={image ? "grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16" : ""}>
+      <div className={side ? "grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] lg:gap-16" : landscape ? "space-y-10 md:space-y-14" : ""}>
         <Reveal className="max-w-5xl space-y-6">
           {eyebrow ? <p className="text-[11px] font-bold uppercase tracking-[0.32em] text-ink/45">{eyebrow}</p> : null}
           <SplitTitle text={title} className="font-serif text-5xl leading-[0.94] tracking-[-0.04em] md:text-7xl" />
@@ -39,7 +43,22 @@ export default function PageIntro({ eyebrow, title, lead, bridge, cta, secondary
           {children}
         </Reveal>
 
-        {image ? (
+        {landscape ? (
+          <div className="relative aspect-[3/2] overflow-hidden rounded-card bg-neutral-900 shadow-[0_24px_80px_rgba(12,10,8,0.14)] lg:aspect-[16/9]">
+            <Image
+              src={image.src}
+              alt={image.alt || ""}
+              fill
+              priority
+              sizes="(max-width: 1280px) 100vw, 1216px"
+              className="object-cover"
+              style={{ objectPosition: image.objectPosition || "center center" }}
+              quality={75}
+            />
+          </div>
+        ) : null}
+
+        {side ? (
           // Photo affichée sans glissement ni zoom : hors accueil, aucune animation d'image.
           <div className="mx-auto w-full max-w-xs sm:max-w-sm lg:max-w-none">
             <div className="relative aspect-[4/5] overflow-hidden rounded-card bg-neutral-900 shadow-[0_24px_80px_rgba(12,10,8,0.14)]">

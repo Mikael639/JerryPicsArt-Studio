@@ -6,6 +6,7 @@ import { UI_COPY } from "../../lib/i18n";
 import { useLanguage } from "../LanguageProvider";
 
 // Bloc de fin de page : un seul appel à l'action principal.
+// links (facultatif) : petits liens vers d'autres pages, sous le bouton ({ prefix, label, href }).
 export default function ContactBlock({
   title,
   text,
@@ -13,6 +14,7 @@ export default function ContactBlock({
   href = "/contact",
   event,
   secondary,
+  links = [],
   themeSwitch = false,
   tone = "dark",
 }) {
@@ -55,6 +57,18 @@ export default function ContactBlock({
               </Link>
             ) : null}
           </div>
+          {links.length ? (
+            <p className={`flex flex-wrap gap-x-6 gap-y-2 text-sm ${light ? "text-ink/60" : "text-paper/60"}`}>
+              {links.map((item) => (
+                <span key={item.href}>
+                  {item.prefix}{" "}
+                  <Link href={item.href} className="underline underline-offset-4 transition-colors hover:text-accent">
+                    {item.label}
+                  </Link>
+                </span>
+              ))}
+            </p>
+          ) : null}
         </div>
       </div>
     </section>

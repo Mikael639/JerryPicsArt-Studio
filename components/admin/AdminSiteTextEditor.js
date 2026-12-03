@@ -1,3 +1,13 @@
+import { HOME_PAGE_COPY } from "../../lib/i18n";
+
+// Cartes « Ce que je photographie » de l'accueil : un texte par carte (vide = texte d'origine du site).
+const DOORS = [
+  { id: "signature", label: "Carte « Mode et Fashion Week »" },
+  { id: "evenements", label: "Carte « Événements »" },
+  { id: "mariage", label: "Carte « Mariage »" },
+  { id: "entreprises", label: "Carte « Entreprises & lieux »" },
+];
+
 const fields = [
   { key: "heroTitle", label: "Titre principal de l'accueil (hero)", multiline: true },
   { key: "heroSubtitle", label: "Sous-titre de l'accueil (hero)", multiline: true },
@@ -9,7 +19,7 @@ export default function AdminSiteTextEditor({ homeCopy, setHomeCopy, onSave, isS
       <div>
         <h2 className="font-serif text-3xl">Textes du site</h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/65">
-          Petites modifications visibles sur l&apos;accueil, sans toucher au code.
+          Le titre, le sous-titre et le texte des cartes de l&apos;accueil (version française), sans toucher au code.
         </p>
       </div>
 
@@ -33,6 +43,29 @@ export default function AdminSiteTextEditor({ homeCopy, setHomeCopy, onSave, isS
             )}
           </label>
         ))}
+      </div>
+
+      <div className="space-y-3 border-t border-line/10 pt-5">
+        <h3 className="font-serif text-2xl">Cartes « Ce que je photographie »</h3>
+        <div className="grid gap-4 md:grid-cols-2">
+          {DOORS.map((door) => (
+            <label key={door.id} className="space-y-2">
+              <span className="text-xs uppercase tracking-[0.18em] text-ink/50">{door.label}</span>
+              <textarea
+                rows={2}
+                maxLength={160}
+                value={homeCopy.doorTexts?.[door.id] ?? HOME_PAGE_COPY.fr.doors[door.id].texte}
+                onChange={(event) =>
+                  setHomeCopy((current) => ({
+                    ...current,
+                    doorTexts: { ...(current.doorTexts || {}), [door.id]: event.target.value },
+                  }))
+                }
+                className="w-full rounded-xl border border-line/25 bg-paper px-3 py-2 outline-none focus:border-accent"
+              />
+            </label>
+          ))}
+        </div>
       </div>
 
       <div className="flex flex-wrap gap-3">

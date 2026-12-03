@@ -471,8 +471,34 @@ export function applyUniversOverride(univers, override) {
   };
 }
 
+// Photos importées du Drive déplacées d'un univers à un autre depuis l'administration (« Déplacer vers… ») :
+// l'univers d'arrivée les liste dans `adopted`. Chaque photo quitte son univers d'origine et rejoint, à la suite,
+// celui qui l'a adoptée. Sert aux pages du site comme à l'administration.
+export function redistributeUniversImages(universList, overrides) {
+  const target = new Map();
+  for (const [slug, override] of Object.entries(overrides || {})) {
+    for (const id of override?.adopted || []) target.set(id, slug);
+  }
+  if (!target.size) return universList;
+
+  const byId = new Map(universList.flatMap((univers) => univers.images.map((image) => [image.id, image])));
+  return universList.map((univers) => {
+    const own = univers.images.filter((image) => (target.get(image.id) || univers.slug) === univers.slug);
+    const ownIds = new Set(own.map((image) => image.id));
+    const adopted = (overrides?.[univers.slug]?.adopted || [])
+      .map((id) => byId.get(id))
+      .filter((image) => image && !ownIds.has(image.id));
+    if (own.length === univers.images.length && !adopted.length) return univers;
+    const images = [...own, ...adopted];
+    const couverture = images.find((image) => image.id === univers.couverture?.id) || images[0] || null;
+    return { ...univers, images, couverture };
+  });
+}
+
 export function withUniversOverrides(universList, overrides) {
-  return universList.map((univers) => applyUniversOverride(univers, overrides?.[univers.slug]));
+  return redistributeUniversImages(universList, overrides).map((univers) =>
+    applyUniversOverride(univers, overrides?.[univers.slug])
+  );
 }
 
 // Univers d'une page (« signature », « evenements », « entreprises »), dans l'ordre d'affichage.

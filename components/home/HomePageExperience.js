@@ -13,7 +13,6 @@ import {
   PartnersSection,
   StatsSection,
 } from "./homeShared";
-import ArticleEnd from "../ui/ArticleEnd";
 import Steps from "../ui/Steps";
 import Testimonials from "../ui/Testimonials";
 import ContactBlock from "../ui/ContactBlock";
@@ -93,6 +92,7 @@ export default function HomePageExperience({
   universCovers = [],
   cinematicPool = [],
   stats,
+  clients,
   testimonials,
   siteText = {},
   aboutPortrait = null,
@@ -109,11 +109,16 @@ export default function HomePageExperience({
     lang === "en" ? copy.heroSubtitle : siteText.heroSubtitle || copy.heroSubtitle;
 
   // Cartes « Ce que je photographie » : l'administration choisit lesquelles s'affichent et dans quel ordre.
+  // Texte de chaque carte : modifiable dans l'administration (Textes & réglages > Page d'accueil), en français.
+  const door = (id) => ({
+    ...copy.doors[id],
+    texte: (lang !== "en" && siteText.doorTexts?.[id]) || copy.doors[id].texte,
+  });
   const doorsById = {
-    evenements: { href: "/evenements", ...copy.doors.evenements, photo: doorPhotos.evenements },
-    signature: { href: "/signature", ...copy.doors.signature, photo: doorPhotos.signature },
-    mariage: { href: "/mariage", ...copy.doors.mariage, photo: doorPhotos.mariage },
-    entreprises: { href: "/entreprises", ...copy.doors.entreprises, photo: doorPhotos.entreprises },
+    evenements: { href: "/evenements", ...door("evenements"), photo: doorPhotos.evenements },
+    signature: { href: "/signature", ...door("signature"), photo: doorPhotos.signature },
+    mariage: { href: "/mariage", ...door("mariage"), photo: doorPhotos.mariage },
+    entreprises: { href: "/entreprises", ...door("entreprises"), photo: doorPhotos.entreprises },
   };
   const doors = doorsLayout.filter((door) => door.visible && doorsById[door.id]).map((door) => doorsById[door.id]);
   const cinematicPhotos = useMemo(() => {
@@ -191,7 +196,8 @@ export default function HomePageExperience({
         },
         onLeaveBack: () => {
           delete document.documentElement.dataset.theme;
-          gsap.to(document.body, { backgroundColor: "#fefdfa", duration: themeDuration, overwrite: true });
+          // Même blanc que le fond du site (--paper) : sinon une légère différence de teinte apparaît.
+          gsap.to(document.body, { backgroundColor: "#fafafa", duration: themeDuration, overwrite: true });
         },
       });
     });
@@ -236,7 +242,8 @@ export default function HomePageExperience({
   return (
     <div ref={containerRef} data-page="home" className="page-shell -mt-20 space-y-20 pb-16 md:space-y-28 xl:space-y-32">
       <section
-        className="relative isolate min-h-screen overflow-hidden bg-[#0c0a08]"
+        // mb-0 : l'espace sous le diaporama fait partie de la zone claire qui suit (pas de bande sombre entre les deux).
+        className="relative isolate mb-0 min-h-screen overflow-hidden bg-[#0c0a08]"
         onTouchStart={(event) => {
           swipeStartRef.current = { x: event.touches[0].clientX, y: event.touches[0].clientY };
         }}
@@ -406,6 +413,9 @@ export default function HomePageExperience({
         `}</style>
       </section>
 
+      {/* Partie claire (titre, portes, univers, à propos) : son propre fond clair, pour rester lisible quand le fond
+          de la page passe au noir (retour en haut de page, capture de la page entière). */}
+      <div className="space-y-20 bg-paper pt-20 md:space-y-28 md:pt-28 xl:space-y-32 xl:pt-32">
       <section className="mx-auto max-w-7xl px-4 md:px-8" aria-labelledby="accueil-titre">
         <MotionBlock reduceMotion={reduceMotion} className="max-w-4xl space-y-6">
           <h1
@@ -535,8 +545,10 @@ export default function HomePageExperience({
           </MotionBlock>
         </div>
       </section>
+      </div>
 
-      <PartnersSection reduceMotion={reduceMotion} />
+      {/* Logos : les mêmes que « Logos clients » dans l'administration. */}
+      <PartnersSection reduceMotion={reduceMotion} items={clients} />
 
       <StatsSection reduceMotion={reduceMotion} items={stats} />
 
@@ -563,14 +575,16 @@ export default function HomePageExperience({
       </section>
 
       {/* Le Journal : trois récits (un mariage, un événement, une marque). Rien tant qu'il n'y a pas d'article. */}
-      <JournalCards
-        articles={journalArticles}
-        eyebrow={copy.journalEyebrow}
-        title={copy.journalTitle}
-        readLabel={copy.journalRead}
-      />
-
-      <ArticleEnd />
+      {/* Sur le fond sombre de la fin de l'accueil : couleurs inversées (texte clair), comme les autres pages.
+          mb-0 : le bloc contact suit de près (sa propre marge suffit), sans grand vide entre les deux. */}
+      <div className="dark-chapter mb-0">
+        <JournalCards
+          articles={journalArticles}
+          eyebrow={copy.journalEyebrow}
+          title={copy.journalTitle}
+          readLabel={copy.journalRead}
+        />
+      </div>
 
       {/* « Parlons de votre projet » : en fin de page, juste avant le pied de page. */}
       <ContactBlock

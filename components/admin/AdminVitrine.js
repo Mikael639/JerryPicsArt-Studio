@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { setVitrinePhotoAction } from "../../app/admin/photos/actions";
 import AdminLayoutEditor from "./AdminLayoutEditor";
-import AdminWeddingDay from "./AdminWeddingDay";
+import AdminWeddingDay, { measure } from "./AdminWeddingDay";
 import Picker, { buttonClass, Thumb } from "./AdminPhotoPicker";
 import { maxHeroPhotoCount } from "./constants";
 
@@ -26,9 +26,14 @@ const PAGES = [
   { id: "entreprises", label: "Entreprises & lieux", href: "/entreprises" },
 ];
 const PAGE_SLOTS = [
-  { id: "intro", label: "Photo d'en-tête", hint: "À droite du titre, en haut de la page" },
+  { id: "intro", label: "Photo d'en-tête", hint: "La grande photo en haut de la page" },
   { id: "menu", label: "Photo du menu", hint: "Aperçu quand on survole le menu" },
 ];
+
+// Emplacements propres à une page.
+const EXTRA_PAGE_SLOTS = {
+  signature: [{ id: "une", label: "Photo À la une", hint: "La série mise en avant sous la couverture (textes : Tarifs & FAQ)" }],
+};
 
 const PAGE_LABELS = { signature: "Signature", evenements: "Événements", entreprises: "Entreprises & lieux" };
 function Slot({ title, hint, currentSrc, isChosen, autoLabel, busy, onChange, onReset }) {
@@ -88,10 +93,12 @@ export default function AdminVitrine({
     onStatus?.(result.message);
   }
 
-  function pick(photo) {
+  // Les dimensions de la photo servent à la disposer selon son sens (paysage ou portrait).
+  async function pick(photo) {
     const { kind, key } = target;
     setTarget(null);
-    save(kind, key, photo);
+    const size = await measure(photo.src);
+    save(kind, key, { ...photo, ...size });
   }
 
   const groups = Object.entries(PAGE_LABELS)
@@ -131,7 +138,7 @@ export default function AdminVitrine({
         </p>
         <ul className="grid gap-3 lg:grid-cols-2">
           {PAGES.flatMap((page) =>
-            PAGE_SLOTS.map((slot) => {
+            [...PAGE_SLOTS, ...(EXTRA_PAGE_SLOTS[page.id] || [])].map((slot) => {
               const key = `${page.id}:${slot.id}`;
               const chosen = vitrine.pages?.[key];
               return (

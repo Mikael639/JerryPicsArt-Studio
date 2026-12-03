@@ -71,7 +71,14 @@ export default async function MariagePage() {
             .filter((item) => byId.has(item.id))
             .map((item) => ({ ...item, src: byId.get(item.id).src })),
   }));
-  const selectedOpening = getMariagePhotos("couverture", lang)[0] || null;
+  // Photo d'ouverture : celle choisie dans l'administration (Vitrine du site > Mariage · Photo d'en-tête), sinon la
+  // sélection de Jerry (data/mariagePhotos.mjs).
+  const chosenOpening = vitrine.pages?.["mariage:intro"];
+  const selectedOpening = chosenOpening
+    ? { ...chosenOpening, alt: chosenOpening.alt || "Photographie de mariage" }
+    : getMariagePhotos("couverture", lang)[0] || null;
+  // Photo verticale sur grand écran : montrée en entier sur fond sombre plutôt que coupée en bandeau.
+  const openingIsPortrait = Boolean(chosenOpening?.width && chosenOpening.height > chosenOpening.width);
   const opening = selectedOpening || byId.get(OPENING_PHOTO_ID) || photos[0] || null;
   // Portrait de Jerry pour « Pourquoi un regard de mode » (photo de la page À propos, modifiable dans l'administration).
   const photographerPhoto = aboutCopy.profilePhoto
@@ -102,7 +109,7 @@ export default async function MariagePage() {
         <section className="mx-auto max-w-7xl px-4 pt-6 md:px-8 md:pt-10">
           <h1 className="sr-only">{copy.title}</h1>
           {opening ? (
-            <div className="relative h-[56svh] overflow-hidden rounded-[0.8rem] bg-ink/5 md:h-[72svh]">
+            <div className={`relative h-[56svh] overflow-hidden rounded-[0.8rem] md:h-[72svh] ${openingIsPortrait ? "bg-ink" : "bg-ink/5"}`}>
               <Image
                 src={opening.src}
                 alt={selectedOpening ? selectedOpening.alt : "Mariés enlacés dans un jardin, voile en mouvement"}
@@ -110,7 +117,7 @@ export default async function MariagePage() {
                 priority
                 sizes="(max-width: 1280px) 100vw, 1200px"
                 quality={75}
-                className="object-cover object-[50%_32%]"
+                className={openingIsPortrait ? "object-cover md:object-contain" : "object-cover object-[50%_32%]"}
               />
             </div>
           ) : null}
@@ -149,7 +156,7 @@ export default async function MariagePage() {
         <WeddingDay chapters={chapters.slice(4)} quote={copy.quote} quoteBefore />
 
         {/* « Ils racontent » : témoignages validés par écrit par les couples (textes dans lib/i18n.js). */}
-        <CoupleQuote items={weddingTestimonials} title={copy.testimonialsTitle} photo={getMariagePhotos("parole", lang)[0]} />
+        <CoupleQuote items={weddingTestimonials} title={copy.testimonialsTitle} />
 
         <section className="mx-auto max-w-7xl px-4 md:px-8" aria-labelledby="regard-de-mode">
           <div className="grid items-center gap-10 lg:grid-cols-[7fr_5fr] lg:gap-16">

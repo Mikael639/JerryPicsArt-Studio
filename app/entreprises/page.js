@@ -64,8 +64,8 @@ export default async function EntreprisesPage() {
   // Une photo choisie dans l'administration (Vitrine du site) reste prioritaire sur la couverture Decathlon.
   const chosen = vitrine.pages?.["entreprises:intro"];
   const cover = chosen
-    ? { src: chosen.src, alt: chosen.alt || copy.coverAlt, objectPosition: "center center" }
-    : { src: COVER_SRC, alt: copy.coverAlt, objectPosition: "50% 45%" };
+    ? { src: chosen.src, alt: chosen.alt || copy.coverAlt, objectPosition: "center center", width: chosen.width, height: chosen.height }
+    : { src: COVER_SRC, alt: copy.coverAlt, objectPosition: "50% 45%", width: 1600, height: 1067 };
 
   const jsonLd = [
     serviceOffersJsonLd({

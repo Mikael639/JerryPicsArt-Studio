@@ -13,6 +13,7 @@ import JournalCards from "../../components/ui/JournalCards";
 import JsonLd from "../../components/JsonLd";
 import { loadUniversForPage } from "../../lib/loadUnivers";
 import { getUniversPhoto } from "../../data/univers";
+import { EVENEMENTS_COVER_ID } from "../../lib/introPhotos";
 import { getVitrine } from "../../lib/vitrineContent";
 import { getCaseStudyCards } from "../../lib/journal";
 import { getClients } from "../../lib/siteContent";
@@ -23,7 +24,7 @@ import { loadPageCopy } from "../../lib/offersContent";
 import { getServerLang } from "../../lib/serverLang";
 
 // Couverture par défaut : le concert de Fally Ipupa au Stade de France (flammes sur scène), portfolio « Scènes ».
-const COVER_PHOTO_ID = "1OtubjvA2ECnHOVJhAzHN6zIayOR-doYS";
+const COVER_PHOTO_ID = EVENEMENTS_COVER_ID;
 
 export async function generateMetadata() {
   const lang = await getServerLang();
@@ -50,7 +51,7 @@ export default async function EvenementsPage() {
   const fally =
     univers.flatMap((item) => item.images).find((image) => image.id === COVER_PHOTO_ID) || getUniversPhoto(COVER_PHOTO_ID, lang);
   const cover = chosen
-    ? { src: chosen.src, alt: chosen.alt || fally?.alt || "", objectPosition: "center center" }
+    ? { src: chosen.src, alt: chosen.alt || fally?.alt || "", objectPosition: "center center", width: chosen.width, height: chosen.height }
     : fally
       ? { src: fally.src, alt: fally.alt, objectPosition: "center center" }
       : univers[0]?.images?.[0] || null;
