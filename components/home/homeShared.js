@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { useEffect, useRef } from "react";
 import Image from "next/image";
 import { siteAsset } from "../../lib/publicAssets";
+import { logoHeightFromSize, logoStyleOnDark } from "../../lib/logoStyle";
 import { stats as defaultStats } from "../../data/stats";
 import CountUp from "../ui/CountUp";
 import { HOME_PAGE_COPY, translateStat } from "../../lib/i18n";
@@ -88,8 +89,26 @@ export function StatsSection({ reduceMotion, items = defaultStats }) {
   );
 }
 
-// Logos blancs sur fond transparent, rangés sur Cloudflare R2 (site/partners/).
-// `size` règle la hauteur (classes Tailwind) pour équilibrer les logos entre eux.
+// Hauteur des logos livrés avec le site, réglée à la main pour équilibrer leur poids visuel.
+// Un logo ajouté dans l'administration reçoit une hauteur calculée d'après ses proportions (lib/logoStyle.js).
+const PARTNER_SIZE = {
+  "Kering Eyewear": "h-14 md:h-16",
+  "Espace Grand Paris": "h-14 md:h-16",
+  "Taptap Send": "h-20 md:h-24",
+  "Sofitel Le Scribe": "h-16 md:h-20",
+  "Galeries Lafayette": "h-16 md:h-20",
+  Printemps: "h-10 md:h-11",
+  Decathlon: "h-10 md:h-12",
+  UNESCO: "h-12 md:h-14",
+  "Les Flammes": "h-16 md:h-20",
+  Valeo: "h-14 md:h-16",
+  Valéo: "h-14 md:h-16",
+  "Rolling Stone Africa": "h-12 md:h-14",
+  NWE: "h-20 md:h-24",
+};
+
+// Liste de secours (logos blancs sur Cloudflare R2), utilisée seulement si l'administration ne renvoie rien.
+// La liste affichée vient de l'administration (Textes & réglages > Logos clients).
 export const partners = [
   { name: "Kering Eyewear", logo: siteAsset("partners/kering-eyewear.png"), size: "h-14 md:h-16", width: 689, height: 299 },
   { name: "Espace Grand Paris", logo: siteAsset("partners/espace-grand-paris.png"), size: "h-14 md:h-16", width: 247, height: 172 },
@@ -159,9 +178,12 @@ export function useMarqueeSlowdown(trackRef, containerRef, slowRate = 0.3) {
   }, [trackRef, containerRef, slowRate]);
 }
 
-export function PartnersSection({ reduceMotion, items = partners }) {
+export function PartnersSection({ reduceMotion, items: source }) {
   const { lang } = useLanguage();
   const copy = HOME_PAGE_COPY[lang] || HOME_PAGE_COPY.fr;
+  // Seuls les logos avec une image s'affichent ici (une marque sans logo reste en texte sur les autres pages).
+  const fromAdmin = (source || []).filter((client) => client.logo && client.width && client.height);
+  const items = fromAdmin.length ? fromAdmin : partners.map((partner) => ({ ...partner, light: true }));
   const loop = [...items, ...items];
   const trackRef = useRef(null);
   const containerRef = useRef(null);
@@ -192,7 +214,8 @@ export function PartnersSection({ reduceMotion, items = partners }) {
                   height={partner.height}
                   loading="eager"
                   unoptimized
-                  className={`${partner.size} w-auto object-contain`}
+                  className={`${PARTNER_SIZE[partner.name] || "h-[calc(var(--logo-h)*0.85)] md:h-(--logo-h)"} w-auto object-contain`}
+                  style={{ "--logo-h": `${logoHeightFromSize(partner)}px`, ...logoStyleOnDark(partner) }}
                 />
               </li>
             ))}

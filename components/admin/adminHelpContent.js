@@ -119,8 +119,9 @@ export const ADMIN_HELP = {
   },
   clients: {
     title: "Logos clients",
-    what: "La bande de logos « Ils nous ont fait confiance ».",
+    what: "La bande de logos « Ils nous ont fait confiance » (« Ils nous font confiance » sur l'accueil).",
     where: [
+      { label: "Accueil", href: "/" },
       { label: "Entreprises & lieux", href: "/entreprises" },
       { label: "Événements", href: "/evenements" },
     ],

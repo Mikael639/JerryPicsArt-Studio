@@ -92,6 +92,7 @@ export default function HomePageExperience({
   universCovers = [],
   cinematicPool = [],
   stats,
+  clients,
   testimonials,
   siteText = {},
   aboutPortrait = null,
@@ -546,7 +547,8 @@ export default function HomePageExperience({
       </section>
       </div>
 
-      <PartnersSection reduceMotion={reduceMotion} />
+      {/* Logos : les mêmes que « Logos clients » dans l'administration. */}
+      <PartnersSection reduceMotion={reduceMotion} items={clients} />
 
       <StatsSection reduceMotion={reduceMotion} items={stats} />
 
