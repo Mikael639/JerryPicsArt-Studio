@@ -165,7 +165,7 @@ export default function AdminSitePages({
           <Block title="Logos « Ils nous font confiance »" hint="Les mêmes logos sur l'accueil, Événements et Entreprises & lieux.">
             {clients}
           </Block>
-          <Block title="Chiffres « Ce que dit mon parcours »" hint="Aussi affichés sur la page À propos.">
+          <Block title="Mon parcours en chiffres" hint="La page À propos présente la liste complète.">
             {stats}
           </Block>
           <Block title="Témoignages « Ils racontent »" hint="Les témoignages se gèrent dans leur propre onglet.">
@@ -223,7 +223,7 @@ export default function AdminSitePages({
           <Block title="Biographie, histoire et valeurs" hint="Tous les textes de la page À propos.">
             <AdminAboutEditor aboutCopy={aboutCopy} onSave={onSaveAboutCopy} isSaving={isSaving} />
           </Block>
-          <Block title="Chiffres" hint="Aussi affichés sur l'accueil (« Ce que dit mon parcours »).">
+          <Block title="Chiffres" hint="Jusqu’à trois repères figurent aussi sur l’accueil.">
             {stats}
           </Block>
         </div>

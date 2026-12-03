@@ -1,13 +1,13 @@
 "use client";
 
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useCalmMotion } from "../../lib/useCalmMotion";
+import { useCalmMotion, useReducedMotionPreference } from "../../lib/useCalmMotion";
 import {
   MotionBlock,
   PartnersSection,
@@ -104,7 +104,7 @@ export default function HomePageExperience({
     ...(HOME_PAGE_COPY[lang] || HOME_PAGE_COPY.fr),
     ...(lang !== "en" ? siteText.sections || {} : {}),
   };
-  const reduceMotion = useReducedMotion();
+  const reduceMotion = useReducedMotionPreference();
   const calmDevice = useCalmMotion();
 
   const heroTitle =
@@ -554,7 +554,7 @@ export default function HomePageExperience({
       {/* Logos : les mêmes que « Logos clients » dans l'administration. */}
       <PartnersSection reduceMotion={reduceMotion} items={clients} copy={copy} />
 
-      <StatsSection reduceMotion={reduceMotion} items={stats} copy={copy} />
+      <StatsSection items={stats} copy={copy} />
 
       {/* « Ils racontent » : les témoignages réels s'affichent dès qu'il y en a (administration > Avis). */}
       <Testimonials

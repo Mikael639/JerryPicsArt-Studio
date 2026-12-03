@@ -19,6 +19,24 @@ function Quote({ item, index }) {
 
   const text = (
     <Reveal as="figure" className={photo ? "" : "mx-auto max-w-5xl text-left md:text-center"}>
+      <svg
+        aria-hidden="true"
+        focusable="false"
+        viewBox="0 0 28 28"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.45"
+        strokeLinejoin="round"
+        className={`mb-4 h-6 w-6 text-accent md:mb-5 md:h-8 md:w-8 ${photo ? "" : "md:mx-auto"}`}
+      >
+        {[0, 14].map((offset) => (
+          <path
+            key={offset}
+            transform={`translate(${offset} 0)`}
+            d="M4 3h5.5a2 2 0 0 1 2 2v12c0 4.7-3.1 7.8-7.9 8.2a1.4 1.4 0 0 1-1.6-1.4v-1.9a1.4 1.4 0 0 1 1.2-1.4c2.2-.3 3.5-1.6 3.7-4H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"
+          />
+        ))}
+      </svg>
       <blockquote
         className={
           main
@@ -26,7 +44,7 @@ function Quote({ item, index }) {
             : "font-serif text-[25px] leading-[1.2] tracking-[-0.01em] md:text-[38px] md:leading-[1.15]"
         }
       >
-        « {item.texte} »
+        {item.texte}
       </blockquote>
       <figcaption className="mt-6 text-[11px] font-bold uppercase tracking-[0.24em] text-ink/55">{item.auteur}</figcaption>
     </Reveal>

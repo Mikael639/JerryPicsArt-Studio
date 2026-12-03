@@ -17,7 +17,7 @@ const SECTION_GROUPS = [
     fields: [["aboutEyebrow", "Petit titre"], ["aboutTitle", "Titre"], ["aboutText", "Texte", true], ["aboutCta", "Texte du lien"]],
   },
   { label: "Logos", fields: [["partnersEyebrow", "Petit titre"], ["partnersTitle", "Titre"]] },
-  { label: "Chiffres", fields: [["statsEyebrow", "Petit titre"], ["statsTitle", "Titre"]] },
+  { label: "Chiffres", fields: [["statsEyebrow", "Petit titre"], ["statsTitle", "Titre"], ["statsLink", "Lien vers À propos"]] },
   { label: "Témoignages", fields: [["testimonialsTitle", "Titre"]] },
   { label: "Comment je travaille", fields: [["methodEyebrow", "Petit titre"], ["methodTitle", "Titre"]] },
   { label: "Journal", fields: [["journalEyebrow", "Petit titre"], ["journalTitle", "Titre"]] },
