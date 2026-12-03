@@ -156,7 +156,7 @@ export default async function MariagePage() {
         <WeddingDay chapters={chapters.slice(4)} quote={copy.quote} quoteBefore />
 
         {/* « Ils racontent » : témoignages validés par écrit par les couples (textes dans lib/i18n.js). */}
-        <CoupleQuote items={weddingTestimonials} title={copy.testimonialsTitle} photo={getMariagePhotos("parole", lang)[0]} />
+        <CoupleQuote items={weddingTestimonials} title={copy.testimonialsTitle} />
 
         <section className="mx-auto max-w-7xl px-4 md:px-8" aria-labelledby="regard-de-mode">
           <div className="grid items-center gap-10 lg:grid-cols-[7fr_5fr] lg:gap-16">

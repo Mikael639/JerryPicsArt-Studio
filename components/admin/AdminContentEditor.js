@@ -2,7 +2,8 @@
 
 import { useState } from "react";
 import AdminSelect from "./AdminSelect";
-import { updateSiteContentAction } from "../../app/admin/photos/actions";
+import { updateSiteContentAction, uploadTestimonialPhotoAction } from "../../app/admin/photos/actions";
+import { compressImageFile } from "../../lib/imageCompression";
 import { PRESTATION_OPTIONS, REFERENCE_GROUPS } from "../../lib/contentOptions";
 
 // Éditeur générique des contenus du site : avis, chiffres, références, textes des séries.
@@ -13,6 +14,7 @@ const CONFIGS = {
     itemLabel: "Avis",
     addLabel: "Ajouter un avis",
     empty: { texte: "", auteur: "", prestation: "mariage" },
+    photo: true,
     fields: [
       { key: "texte", label: "Avis", kind: "textarea", max: 600 },
       { key: "texteCourt", label: "Version courte pour l'accueil (facultatif)", kind: "textarea", max: 300 },
@@ -58,6 +60,65 @@ const CONFIGS = {
 
 function inputClass() {
   return "w-full rounded-xl border border-line/25 bg-paper px-3 py-2 outline-none focus:border-accent";
+}
+
+// Photo de la personne qui témoigne (page Mariage) : ajout, remplacement, retrait.
+function TestimonialPhoto({ photo, onChange, onStatus, onError }) {
+  const [isUploading, setIsUploading] = useState(false);
+
+  async function pick(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setIsUploading(true);
+    onError("");
+    try {
+      const { file: small } = await compressImageFile(file, { maxEdge: 2400, quality: 0.86 });
+      const data = new FormData();
+      data.append("file", small);
+      const result = await uploadTestimonialPhotoAction(data);
+      if (!result.ok) return onError(result.message);
+      onChange({ ...result.data, alt: photo?.alt || "" });
+      onStatus(result.message);
+    } catch {
+      onError("Impossible d'envoyer cette photo.");
+    } finally {
+      setIsUploading(false);
+    }
+  }
+
+  return (
+    <div className="space-y-2 md:col-span-2">
+      <span className="text-xs uppercase tracking-[0.18em] text-ink/50">
+        Photo des personnes (page Mariage, facultatif : sans photo, l&apos;avis s&apos;affiche seul)
+      </span>
+      <div className="flex flex-wrap items-center gap-4">
+        {photo?.src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={photo.src} alt="" className="h-28 w-auto rounded-lg border border-line/20 object-cover" />
+        ) : null}
+        <label className="cursor-pointer rounded-full border border-line/25 px-3 py-1.5 text-xs hover:border-ink">
+          {isUploading ? "Envoi..." : photo?.src ? "Changer la photo" : "Ajouter une photo"}
+          <input type="file" accept="image/*" className="hidden" disabled={isUploading} onChange={pick} />
+        </label>
+        {photo?.src ? (
+          <button type="button" onClick={() => onChange(undefined)} className="rounded-full border border-line/25 px-3 py-1.5 text-xs hover:border-ink">
+            Retirer la photo
+          </button>
+        ) : null}
+      </div>
+      {photo?.src ? (
+        <input
+          type="text"
+          maxLength={200}
+          placeholder="Description de la photo (ex. Justice et Gastline le jour de leur mariage)"
+          value={photo.alt || ""}
+          onChange={(event) => onChange({ ...photo, alt: event.target.value })}
+          className={inputClass()}
+        />
+      ) : null}
+    </div>
+  );
 }
 
 export default function AdminContentEditor({ kind, initialItems, onStatus, onError }) {
@@ -175,6 +236,14 @@ export default function AdminContentEditor({ kind, initialItems, onStatus, onErr
                   )}
                 </label>
               ))}
+              {config.photo ? (
+                <TestimonialPhoto
+                  photo={item.photo}
+                  onChange={(next) => updateItem(index, "photo", next)}
+                  onStatus={onStatus}
+                  onError={onError}
+                />
+              ) : null}
             </div>
 
             {!config.fixed ? (

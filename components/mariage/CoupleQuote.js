@@ -2,12 +2,14 @@ import Image from "next/image";
 import Reveal from "../ui/Reveal";
 
 // « Ils racontent » : le premier témoignage en très grand, comme une citation pleine page de magazine, avec la
-// photo du couple si elle est prête ; les suivants en dessous, dans la mise en forme de la citation de Jerry.
+// photo de ce couple si elle est choisie dans l'administration (Avis clients) ; les suivants en dessous, dans la mise en
+// forme de la citation de Jerry. Jamais la photo d'un autre couple.
 // Prénoms seulement. N'affiche rien sans témoignage (pas de texte inventé).
-export default function CoupleQuote({ items = [], photo, title }) {
+export default function CoupleQuote({ items = [], title }) {
   const quotes = items.filter((item) => item?.texte && item?.auteur);
   if (!quotes.length) return null;
   const [main, ...others] = quotes;
+  const photo = main.photo?.src ? { ...main.photo, alt: main.photo.alt || main.auteur } : null;
 
   return (
     <section className="mx-auto max-w-7xl px-4 md:px-8" aria-labelledby="ils-racontent">
