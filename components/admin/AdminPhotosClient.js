@@ -508,7 +508,7 @@ export default function AdminPhotosClient({
       {/* NAVIGATION PRINCIPALE : ruban horizontal glissant sur téléphone, grille sur tablette et ordinateur */}
       <nav
         aria-label="Sections de l'administration"
-        className="no-scrollbar sticky top-2 z-30 flex snap-x scroll-px-2 items-center gap-1.5 overflow-x-auto rounded-2xl border border-line/15 bg-white/90 p-1.5 shadow-[0_8px_30px_rgba(12,10,8,0.06)] backdrop-blur-md sm:grid sm:grid-cols-4 sm:overflow-visible lg:grid-cols-8"
+        className="no-scrollbar sticky top-2 z-30 flex snap-x scroll-px-2 items-center gap-1.5 overflow-x-auto rounded-2xl border border-line/15 bg-white/90 p-1.5 shadow-[0_8px_30px_rgba(12,10,8,0.06)] backdrop-blur-md sm:grid sm:grid-cols-4 sm:overflow-visible"
       >
         {mainTabs.map((tab) => {
           const active = activeTab === tab.id;
@@ -521,7 +521,7 @@ export default function AdminPhotosClient({
                 event.currentTarget.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
               }}
               aria-current={active ? "page" : undefined}
-              className={`inline-flex shrink-0 snap-start items-center justify-center gap-2.5 whitespace-nowrap rounded-xl px-4 py-2.5 text-[11px] font-bold uppercase leading-none tracking-[0.11em] transition sm:shrink sm:gap-2 sm:px-3 sm:leading-tight sm:tracking-[0.14em] ${
+              className={`inline-flex shrink-0 snap-start items-center justify-center gap-2.5 whitespace-nowrap rounded-xl px-4 py-2.5 text-[11px] font-bold uppercase leading-none tracking-[0.11em] transition sm:shrink sm:gap-2 sm:whitespace-normal sm:px-3 sm:text-center sm:leading-tight sm:tracking-[0.14em] ${
                 // Sur téléphone, la pastille qui porte le chiffre rouge passe en premier : l'urgence se voit sans glisser.
                 tab.urgent ? "order-first sm:order-none" : ""
               } ${active ? "bg-ink text-paper shadow-sm" : "text-ink/65 hover:bg-paper hover:text-ink"}`}
