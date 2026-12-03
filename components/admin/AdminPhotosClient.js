@@ -20,6 +20,7 @@ import { compressImageFiles, formatFileSize } from "../../lib/imageCompression";
 import AdminAboutEditor from "./AdminAboutEditor";
 import AdminContentEditor from "./AdminContentEditor";
 import AdminUniversEditor from "./AdminUniversEditor";
+import AdminHelp from "./AdminHelp";
 import AdminClientsEditor from "./AdminClientsEditor";
 import AdminB2bDeck from "./AdminB2bDeck";
 import AdminJournalEditor from "./AdminJournalEditor";
@@ -44,13 +45,13 @@ import {
 } from "./constants";
 
 const settingsSubTabs = [
-  { id: "accueil", label: "Page d'accueil", description: "Titre et sous-titre du hero" },
+  { id: "accueil", label: "Page d'accueil", description: "Titre, sous-titre et cartes de l'accueil" },
   { id: "a-propos", label: "Page À propos", description: "Biographie, histoire, valeurs et manifeste" },
   { id: "chiffres", label: "Chiffres", description: "Séries livrées, événements, marques" },
   { id: "references", label: "Références", description: "Personnalités, maisons, médias et lieux" },
   { id: "series", label: "Textes des séries", description: "Phrase de contexte sous chaque série" },
-  { id: "clients", label: "Logos clients", description: "Bande « Ils nous ont fait confiance » (Entreprises & lieux)" },
-  { id: "tarifs", label: "Tarifs & FAQ", description: "Formules, prix et questions fréquentes (Entreprises, Événements, Mariage)" },
+  { id: "clients", label: "Logos clients", description: "Bande « Ils nous ont fait confiance » (Entreprises & lieux, Événements)" },
+  { id: "tarifs", label: "Tarifs & FAQ", description: "Formules, prix et questions fréquentes (Signature, Événements, Mariage, Entreprises)" },
   { id: "dossier-b2b", label: "Dossier B2B", description: "PDF envoyé par e-mail aux entreprises" },
   { id: "univers", label: "Textes des univers", description: "Titre, crédits et phrase de contexte de chaque univers" },
   { id: "themes", label: "Catégories & guide", description: "Ajouter une catégorie, pages du site" },
@@ -559,6 +560,17 @@ export default function AdminPhotosClient({
 
       <AdminFeedback errorMessage={errorMessage} statusMessage={statusMessage} />
 
+      {/* Aide de la section ouverte (Textes & réglages : sous la barre des sous-onglets). */}
+      {activeTab !== "settings" ? (
+        <AdminHelp
+          id={
+            activeTab === "photos" && ["vitrine", "hero", "univers", "drafts"].includes(selectedUniverse)
+              ? `photos:${selectedUniverse}`
+              : activeTab
+          }
+        />
+      ) : null}
+
       {/* VUE D'ENSEMBLE : compteurs, accès rapides et répartition */}
       {activeTab === "overview" ? (
         <AdminDashboard
@@ -674,8 +686,8 @@ export default function AdminPhotosClient({
                 );
               })}
             </div>
-            <p className="text-sm text-ink/60">{settingsSubTabs.find((sub) => sub.id === settingsSubTab)?.description}</p>
           </div>
+          <AdminHelp id={settingsSubTab} />
 
           {settingsSubTab === "accueil" ? (
             <AdminSiteTextEditor
