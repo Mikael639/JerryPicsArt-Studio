@@ -71,7 +71,7 @@ export const ADMIN_HELP = {
       { label: "Accueil (« Ils racontent »)", href: "/" },
       { label: "Mariage", href: "/mariage" },
     ],
-    tip: "Ne publiez un témoignage ou une photo de client qu'avec son accord.",
+    tip: "La photo d'un témoignage s'affiche à côté de son texte sur Mariage, et en petit rond sur l'accueil. Ne publiez un témoignage ou une photo de client qu'avec son accord.",
   },
   journal: {
     title: "Journal",
