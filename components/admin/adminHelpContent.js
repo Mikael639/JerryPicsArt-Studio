@@ -9,6 +9,12 @@ export const ADMIN_HELP = {
     where: [],
     tip: "Cliquez sur une carte pour aller directement aux photos de la section correspondante.",
   },
+  pages: {
+    title: "Pages du site",
+    what: "Tout ce qui concerne une page du site, rangé au même endroit : ses photos, ses textes, ses tarifs. Choisissez la page en haut, puis ouvrez le bloc voulu.",
+    where: [{ label: "Accueil", href: "/" }],
+    tip: "Les blocs sont dans l'ordre où ils apparaissent sur la page. « Voir la page sur le site » ouvre la page dans un nouvel onglet pour vérifier.",
+  },
   photos: {
     title: "Photothèque",
     what: "Toutes vos photos, classées par page du site. Vous pouvez les modifier (titre, description, série), les masquer, les publier ou changer leur ordre en les faisant glisser.",

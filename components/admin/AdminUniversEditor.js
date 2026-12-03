@@ -361,7 +361,8 @@ function UniversCard({ univers, mode, targets = [], onSaved, onListReplaced, onS
 // Univers de Signature, Événements et Entreprises & lieux : textes, ordre des photos, photos
 // masquées, couverture et textes alternatifs. Les photos elles-mêmes s'ajoutent via
 // scripts/import-univers.mjs (voir data/univers.js) ; cet écran ne fait que les organiser.
-export default function AdminUniversEditor({ initialUniversList = [], mode = "photos", onStatus, onError, onListChange }) {
+// page : n'afficher que les univers de cette page (« Pages du site ») ; « Déplacer vers… » propose toujours tous les univers.
+export default function AdminUniversEditor({ initialUniversList = [], mode = "photos", page, onStatus, onError, onListChange }) {
   const [universList, setUniversList] = useState(initialUniversList);
   // Après un déplacement, deux univers changent : toutes les cartes sont recréées avec la liste à jour.
   const [version, setVersion] = useState(0);
@@ -394,7 +395,7 @@ export default function AdminUniversEditor({ initialUniversList = [], mode = "ph
 
   return (
     <div className="space-y-6">
-      <div className="rounded-2xl border border-line/20 bg-white/65 p-5 md:p-6">
+      <div className={`rounded-2xl border border-line/20 bg-white/65 p-5 md:p-6 ${page ? "hidden" : ""}`}>
         <h2 className="font-serif text-3xl">Univers</h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/65">
           Les univers affichés sur Signature, Événements et Entreprises & lieux. Réordonnez les photos, masquez-en
@@ -405,9 +406,11 @@ export default function AdminUniversEditor({ initialUniversList = [], mode = "ph
         </p>
       </div>
 
-      {grouped.map((group) => (
+      {grouped
+        .filter((group) => !page || group.page === page)
+        .map((group) => (
         <div key={group.page} className="space-y-3">
-          <p className="text-xs font-bold uppercase tracking-[0.22em] text-ink/45">{PAGE_LABELS[group.page]}</p>
+          <p className={`text-xs font-bold uppercase tracking-[0.22em] text-ink/45 ${page ? "hidden" : ""}`}>{PAGE_LABELS[group.page]}</p>
           <div className="space-y-3">
             {group.items.map((univers) => (
               <UniversCard

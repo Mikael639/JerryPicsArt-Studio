@@ -21,6 +21,7 @@ import AdminAboutEditor from "./AdminAboutEditor";
 import AdminContentEditor from "./AdminContentEditor";
 import AdminUniversEditor from "./AdminUniversEditor";
 import AdminHelp from "./AdminHelp";
+import AdminSitePages from "./AdminSitePages";
 import AdminClientsEditor from "./AdminClientsEditor";
 import AdminB2bDeck from "./AdminB2bDeck";
 import AdminJournalEditor from "./AdminJournalEditor";
@@ -116,6 +117,8 @@ export default function AdminPhotosClient({
 
   const mainTabs = [
     { id: "overview", label: "Vue d'ensemble" },
+    // « Pages du site » : tout ce qui concerne une page (photos, textes, tarifs), au même endroit.
+    { id: "pages", label: "Pages du site" },
     { id: "photos", label: "Photothèque", badge: photos.length },
     { id: "upload", label: "Ajouter des photos" },
     {
@@ -518,7 +521,7 @@ export default function AdminPhotosClient({
       {/* NAVIGATION PRINCIPALE : ruban horizontal glissant sur téléphone, grille sur tablette et ordinateur */}
       <nav
         aria-label="Sections de l'administration"
-        className="no-scrollbar sticky top-2 z-30 flex snap-x scroll-px-2 items-center gap-1.5 overflow-x-auto rounded-2xl border border-line/15 bg-white/90 p-1.5 shadow-[0_8px_30px_rgba(12,10,8,0.06)] backdrop-blur-md sm:grid sm:grid-cols-3 sm:overflow-visible lg:grid-cols-6"
+        className="no-scrollbar sticky top-2 z-30 flex snap-x scroll-px-2 items-center gap-1.5 overflow-x-auto rounded-2xl border border-line/15 bg-white/90 p-1.5 shadow-[0_8px_30px_rgba(12,10,8,0.06)] backdrop-blur-md sm:grid sm:grid-cols-4 sm:overflow-visible lg:grid-cols-8"
       >
         {mainTabs.map((tab) => {
           const active = activeTab === tab.id;
@@ -656,6 +659,28 @@ export default function AdminPhotosClient({
           />
           <AdminReviewInvitationForm onStatus={setStatusMessage} onError={setErrorMessage} />
         </div>
+      ) : null}
+
+      {/* PAGES DU SITE : tout ce qui concerne une page, rangé au même endroit. */}
+      {activeTab === "pages" ? (
+        <AdminSitePages
+          photos={photos}
+          content={content}
+          setContent={setContent}
+          homeCopy={homeCopy}
+          setHomeCopy={setHomeCopy}
+          onSaveHomeCopy={handleSaveHomeCopy}
+          aboutCopy={aboutCopy}
+          onSaveAboutCopy={handleSaveAboutCopy}
+          isSaving={isSavingSettings}
+          onOpenHero={() => {
+            setSelectedUniverse("hero");
+            setActiveTab("photos");
+          }}
+          onOpenTab={setActiveTab}
+          onStatus={setStatusMessage}
+          onError={setErrorMessage}
+        />
       ) : null}
 
       {/* ONGLET JOURNAL : ARTICLES ET ÉTUDES DE CAS */}

@@ -49,9 +49,10 @@ function ItemTools({ list, index, onChange }) {
   );
 }
 
-export default function AdminOffersEditor({ onStatus, onError }) {
+// fixedPage : affiché dans « Pages du site », l'éditeur ne montre qu'une page (sans les boutons de choix de page).
+export default function AdminOffersEditor({ onStatus, onError, fixedPage }) {
   const [data, setData] = useState(null);
-  const [page, setPage] = useState("signature");
+  const [page, setPage] = useState(fixedPage || "signature");
   const [lang, setLang] = useState("fr");
   const [dirtyPages, setDirtyPages] = useState([]);
   const [isSaving, setIsSaving] = useState(false);
@@ -92,7 +93,7 @@ export default function AdminOffersEditor({ onStatus, onError }) {
             les textes anglais actuels restent affichés.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className={`flex flex-wrap gap-2 ${fixedPage ? "hidden" : ""}`}>
           {PAGES.map((item) => (
             <button key={item.id} type="button" onClick={() => setPage(item.id)} className={pill(page === item.id)}>
               {item.label}
