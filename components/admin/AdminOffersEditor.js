@@ -128,7 +128,7 @@ export default function AdminOffersEditor({ onStatus, onError, fixedPage }) {
         <section className="space-y-3">
           <h3 className="font-serif text-2xl">En-tête de la page</h3>
           <p className="text-sm text-ink/60">
-            Les premiers textes de la page. La photo à côté se choisit dans Vitrine du site &gt; Pages du site. Un champ vide
+            Les premiers textes de la page. La photo à côté se choisit dans le bloc « Photos de la page ». Un champ vide
             reprend le texte d&apos;origine.
           </p>
           <div className="grid gap-3 rounded-xl border border-line/15 bg-paper/50 p-4 md:grid-cols-2">
@@ -169,7 +169,7 @@ export default function AdminOffersEditor({ onStatus, onError, fixedPage }) {
         <section className="space-y-3">
           <h3 className="font-serif text-2xl">À la une</h3>
           <p className="text-sm text-ink/60">
-            La photo se choisit dans Vitrine du site &gt; Pages du site &gt; « Signature · Photo À la une ».
+            La photo se choisit dans Pages du site &gt; Signature &gt; Photos de la page (« Photo À la une »).
           </p>
           <div className="grid gap-3 rounded-xl border border-line/15 bg-paper/50 p-4 md:grid-cols-2">
             {[

@@ -6,7 +6,6 @@ import { AnimatePresence, motion } from "framer-motion";
 import { buildSeries, sortSeries } from "../../data/series";
 import AdminUniversEditor from "./AdminUniversEditor";
 import AdminSelect from "./AdminSelect";
-import AdminVitrine from "./AdminVitrine";
 
 function roleLabel(role) {
   if (role === "hero") return "Diaporama accueil";
@@ -25,7 +24,6 @@ const mobilePositionOptions = [
 
 const universeTabs = [
   { id: "all", label: "Toutes" },
-  { id: "vitrine", label: "Vitrine du site" },
   { id: "hero", label: "Diaporama accueil" },
   { id: "Fashion Week & Celebrities", label: "Signature · Fashion Week" },
   { id: "Events", label: "Événements" },
@@ -49,11 +47,6 @@ export default function AdminPhotosTable({
   selectedUniverse = "all",
   setSelectedUniverse,
   universList = [],
-  vitrine = { doors: {}, covers: {}, pages: {} },
-  pageDefaults,
-  layout,
-  onLayoutSaved,
-  onVitrineChange,
   onUniversListChange,
   onStatus,
   onError,
@@ -212,12 +205,7 @@ export default function AdminPhotosTable({
         options={universeTabs.map((tab) => ({
           value: tab.id,
           label: tab.label,
-          count:
-            tab.id === "vitrine"
-              ? undefined
-              : tab.id === "hero"
-                ? `${universeCounts[tab.id] ?? 0}/${maxHeroPhotoCount}`
-                : universeCounts[tab.id] ?? 0,
+          count: tab.id === "hero" ? `${universeCounts[tab.id] ?? 0}/${maxHeroPhotoCount}` : universeCounts[tab.id] ?? 0,
         }))}
       />
 
@@ -236,34 +224,19 @@ export default function AdminPhotosTable({
               }`}
             >
               <span>{tab.label}</span>
-              {tab.id === "vitrine" ? null : (
-                <span
-                  className={`rounded-full px-2 py-0.5 text-xs ${
-                    active ? "bg-white/20 text-paper" : "bg-ink/8 text-ink/60"
-                  }`}
-                >
-                  {tab.id === "hero" ? `${count}/${maxHeroPhotoCount}` : count}
-                </span>
-              )}
+              <span
+                className={`rounded-full px-2 py-0.5 text-xs ${
+                  active ? "bg-white/20 text-paper" : "bg-ink/8 text-ink/60"
+                }`}
+              >
+                {tab.id === "hero" ? `${count}/${maxHeroPhotoCount}` : count}
+              </span>
             </button>
           );
         })}
       </div>
 
-      {selectedUniverse === "vitrine" ? (
-        <AdminVitrine
-          photos={photos}
-          universList={universList}
-          vitrine={vitrine}
-          pageDefaults={pageDefaults}
-          layout={layout}
-          onLayoutSaved={onLayoutSaved}
-          onVitrineChange={onVitrineChange}
-          onOpenHero={() => setSelectedUniverse("hero")}
-          onStatus={onStatus}
-          onError={onError}
-        />
-      ) : selectedUniverse === "univers" ? (
+      {selectedUniverse === "univers" ? (
         <AdminUniversEditor
           initialUniversList={universList}
           onListChange={onUniversListChange}

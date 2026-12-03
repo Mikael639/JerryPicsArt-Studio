@@ -244,7 +244,7 @@ function UniversCard({ univers, mode, targets = [], onSaved, onListReplaced, onS
         <div className="space-y-3">
           <p className="text-xs uppercase tracking-[0.18em] text-ink/50">
             Photos, dans l&rsquo;ordre d&rsquo;affichage · une photo masquée reste ici mais n&rsquo;apparaît plus sur le site. La
-            couverture se choisit dans « Vitrine du site »
+            couverture se choisit dans Pages du site &gt; Accueil &gt; Couvertures des univers
           </p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {images.map((image, index) => (
