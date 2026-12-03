@@ -197,8 +197,9 @@ export default function AdminVitrine({
       <section className="space-y-3">
         <h2 className="font-serif text-2xl">Journée de mariage</h2>
         <p className="text-sm leading-relaxed text-ink/65">
-          Les photos de chaque moment de la page Mariage, de 9 h à 22 h. Ajoutez, retirez et réordonnez, puis enregistrez
-          l&apos;étape. « Photos d&apos;origine » revient à la sélection actuelle du site.
+          Les photos et les textes de chaque moment de la page Mariage, de 9 h à 22 h. Ajoutez, retirez et réordonnez les
+          photos, puis enregistrez l&apos;étape. « Photos d&apos;origine » revient à la sélection actuelle du site. Les textes
+          (heure, titre, phrase, en français et en anglais) se modifient dans « Textes de l&apos;étape ».
         </p>
         <AdminWeddingDay
           photos={photos}

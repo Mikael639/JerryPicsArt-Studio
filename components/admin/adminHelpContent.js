@@ -22,7 +22,7 @@ export const ADMIN_HELP = {
   },
   "photos:vitrine": {
     title: "Vitrine du site",
-    what: "Les photos « choisies » qui représentent chaque page : la grande photo du haut, la couverture de chaque univers, la photo « À la une » de Signature.",
+    what: "Les photos « choisies » qui représentent chaque page : la grande photo du haut, la couverture de chaque univers, la photo « À la une » de Signature, et les photos et textes de la journée de mariage.",
     where: [
       { label: "Accueil", href: "/" },
       { label: "Signature", href: "/signature" },

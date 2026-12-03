@@ -1,7 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { setWeddingChapterAction } from "../../app/admin/photos/actions";
+import { setWeddingChapterAction, setWeddingTextsAction } from "../../app/admin/photos/actions";
+import { PAGES_COPY } from "../../lib/i18n";
 import { MARIAGE_CHAPITRES } from "../../data/mariageJournee";
 import { getMariagePhotos } from "../../lib/mariagePhotos";
 import Picker, { buttonClass, Thumb } from "./AdminPhotoPicker";
@@ -37,7 +38,101 @@ export function measure(src) {
   });
 }
 
-function Chapter({ chapter, defaults, saved, photos, universList, onSaved, onStatus, onError }) {
+const TEXT_FIELDS = [
+  { key: "heure", label: "Heure ou moment", max: 40 },
+  { key: "titre", label: "Titre", max: 120 },
+  { key: "phrase", label: "Phrase", max: 600, rows: 3 },
+];
+const LANGS = [
+  { key: "fr", label: "Français" },
+  { key: "en", label: "Anglais" },
+];
+
+// Textes d'origine (lib/i18n.js) d'une étape, dans les deux langues.
+function originalTexts(index) {
+  return Object.fromEntries(
+    LANGS.map(({ key }) => {
+      const source = PAGES_COPY.mariage[key]?.chapters?.[index] || {};
+      return [key, { heure: source.heure || "", titre: source.titre || "", phrase: source.phrase || "" }];
+    })
+  );
+}
+
+// Heure, titre et phrase d'une étape. Un champ vidé reprend le texte d'origine du site.
+function ChapterTexts({ chapter, index, saved, onSaved, onStatus, onError }) {
+  const original = useMemo(() => originalTexts(index), [index]);
+  const [draft, setDraft] = useState(() =>
+    Object.fromEntries(LANGS.map(({ key }) => [key, { ...original[key], ...(saved?.[key] || {}) }]))
+  );
+  const [dirty, setDirty] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  function update(lang, field, value) {
+    setDraft((current) => ({ ...current, [lang]: { ...current[lang], [field]: value } }));
+    setDirty(true);
+  }
+
+  async function save() {
+    setBusy(true);
+    onError?.("");
+    // Seuls les textes différents de l'origine sont enregistrés : le reste suit le texte du site.
+    const changed = Object.fromEntries(
+      LANGS.map(({ key }) => [
+        key,
+        Object.fromEntries(
+          TEXT_FIELDS.map(({ key: field }) => [field, draft[key][field].trim()]).filter(
+            ([field, value]) => value && value !== original[key][field]
+          )
+        ),
+      ])
+    );
+    const result = await setWeddingTextsAction(chapter.key, changed);
+    setBusy(false);
+    if (!result.ok) {
+      onError?.(result.message || "Impossible d'enregistrer ces textes.");
+      return;
+    }
+    onSaved(result.data);
+    onStatus?.(result.message);
+    setDirty(false);
+  }
+
+  return (
+    <details className="rounded-xl border border-line/15 bg-paper/60 p-3">
+      <summary className="cursor-pointer text-sm font-bold">Textes de l&apos;étape (heure, titre, phrase)</summary>
+      <div className="mt-3 grid gap-4 md:grid-cols-2">
+        {LANGS.map((lang) => (
+          <fieldset key={lang.key} className="space-y-2">
+            <legend className="text-xs uppercase tracking-[0.18em] text-ink/50">{lang.label}</legend>
+            {TEXT_FIELDS.map((field) => (
+              <label key={field.key} className="block space-y-1">
+                <span className="text-xs text-ink/60">{field.label}</span>
+                <textarea
+                  rows={field.rows || 1}
+                  maxLength={field.max}
+                  value={draft[lang.key][field.key]}
+                  placeholder={original[lang.key][field.key]}
+                  onChange={(event) => update(lang.key, field.key, event.target.value)}
+                  className="w-full rounded-lg border border-line/25 bg-white px-3 py-2 text-sm outline-none focus:border-accent"
+                />
+              </label>
+            ))}
+          </fieldset>
+        ))}
+      </div>
+      <button
+        type="button"
+        disabled={busy || !dirty}
+        onClick={save}
+        className="mt-3 rounded-full bg-ink px-5 py-2 text-sm text-paper transition hover:bg-accent disabled:opacity-40"
+      >
+        {busy ? "Enregistrement..." : "Enregistrer les textes"}
+      </button>
+    </details>
+  );
+}
+
+function Chapter({ chapter, index, defaults, saved, savedTexts, photos, universList, onSaved, onStatus, onError }) {
   const initial = saved?.length ? saved : defaults;
   const [draft, setDraft] = useState(initial);
   const [dirty, setDirty] = useState(false);
@@ -96,7 +191,8 @@ function Chapter({ chapter, defaults, saved, photos, universList, onSaved, onSta
     <li className="space-y-3 rounded-2xl border border-line/20 bg-white/65 p-3 sm:p-4">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-serif text-lg leading-tight">
-          <span className="italic text-accent">{chapter.heure}</span> · {chapter.titre}
+          <span className="italic text-accent">{savedTexts?.fr?.heure || chapter.heure}</span> ·{" "}
+          {savedTexts?.fr?.titre || chapter.titre}
         </p>
         <p className="text-xs text-ink/55">
           {draft.length} photo{draft.length > 1 ? "s" : ""} · {saved?.length ? "choisies par vous" : "photos d'origine"}
@@ -164,6 +260,16 @@ function Chapter({ chapter, defaults, saved, photos, universList, onSaved, onSta
         ) : null}
       </div>
 
+      <ChapterTexts
+        key={JSON.stringify(savedTexts || null)}
+        chapter={chapter}
+        index={index}
+        saved={savedTexts}
+        onSaved={onSaved}
+        onStatus={onStatus}
+        onError={onError}
+      />
+
       {picking ? (
         <Picker
           target={{ label: `${chapter.heure} · ${chapter.titre}` }}
@@ -201,13 +307,15 @@ export default function AdminWeddingDay({ photos, universList, vitrine, onVitrin
 
   return (
     <ul className="space-y-3">
-      {CHAPTERS.map((chapter) => (
+      {CHAPTERS.map((chapter, index) => (
         <Chapter
           // La clé change quand l'enregistrement change (retour aux photos d'origine, autre appareil) : brouillon remis à jour.
           key={`${chapter.key}-${JSON.stringify(vitrine.wedding?.[chapter.key] || null)}`}
           chapter={chapter}
+          index={index}
           defaults={defaults[chapter.key]}
           saved={vitrine.wedding?.[chapter.key]}
+          savedTexts={vitrine.weddingTexts?.[chapter.key]}
           photos={photos}
           universList={universList}
           onSaved={onVitrineChange}

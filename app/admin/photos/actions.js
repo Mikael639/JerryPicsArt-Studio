@@ -22,7 +22,7 @@ import {
 import { getAdminContent } from "../../../lib/adminContent";
 import { updateSiteContent } from "../../../lib/siteContent";
 import { updateLayout } from "../../../lib/layoutContent";
-import { setVitrinePhoto, setVitrineWedding } from "../../../lib/vitrineContent";
+import { setVitrinePhoto, setVitrineWedding, setVitrineWeddingTexts } from "../../../lib/vitrineContent";
 import { getUniversOverrides, moveUniversPhoto, updateUniversOverride } from "../../../lib/universContent";
 import { getUniversList, redistributeUniversImages } from "../../../data/univers";
 import { deleteR2Object, isR2Configured, uploadR2Object } from "../../../lib/r2Storage";
@@ -1038,5 +1038,21 @@ export async function sendReviewInvitationAction(input) {
       ok: false,
       message: error.message || "Impossible d'envoyer l'invitation d'avis.",
     });
+  }
+}
+
+// Textes (heure, titre, phrase, en français et en anglais) d'une étape de la journée de mariage.
+export async function setWeddingTextsAction(chapter, texts) {
+  const cookieStore = await getAuthorizedCookieStore();
+  if (!cookieStore) return unauthorizedResult();
+
+  try {
+    const vitrine = await setVitrineWeddingTexts(toStringValue(chapter), texts);
+    revalidateTag("site-settings");
+    revalidatePath("/", "layout");
+    revalidateAdminViews();
+    return createActionResult({ ok: true, message: "Textes de l'étape enregistrés.", data: vitrine });
+  } catch (error) {
+    return createActionResult({ ok: false, message: error.message || "Impossible d'enregistrer ces textes." });
   }
 }
