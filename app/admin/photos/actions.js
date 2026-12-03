@@ -647,9 +647,9 @@ export async function setVitrinePhotoAction(kind, key, photo) {
   if (!cookieStore) return unauthorizedResult();
 
   try {
-    const vitrine = await setVitrinePhoto(kind, toStringValue(key), photo ? { src: toStringValue(photo.src), alt: toStringValue(photo.alt) } : null);
+    const vitrine = await setVitrinePhoto(kind, toStringValue(key), photo ? { src: toStringValue(photo.src), alt: toStringValue(photo.alt), width: photo.width, height: photo.height } : null);
 
-    revalidateTag("site-settings");
+    updateTag("site-settings");
     revalidatePath("/", "layout");
     revalidateAdminViews();
     return createActionResult({ ok: true, message: photo ? "Photo enregistrée." : "Retour à la sélection automatique.", data: vitrine });

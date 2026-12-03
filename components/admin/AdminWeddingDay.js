@@ -21,7 +21,7 @@ const CHAPTERS = [
 ];
 
 // Taille réelle de l'image (pour bien disposer les photos sur la page) ; sans réponse, le site utilise une taille par défaut.
-function measure(src) {
+export function measure(src) {
   return new Promise((resolve) => {
     const image = new window.Image();
     const timer = window.setTimeout(() => resolve({}), 5000);

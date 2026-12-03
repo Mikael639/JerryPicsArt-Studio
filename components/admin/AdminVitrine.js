@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { setVitrinePhotoAction } from "../../app/admin/photos/actions";
 import AdminLayoutEditor from "./AdminLayoutEditor";
-import AdminWeddingDay from "./AdminWeddingDay";
+import AdminWeddingDay, { measure } from "./AdminWeddingDay";
 import Picker, { buttonClass, Thumb } from "./AdminPhotoPicker";
 import { maxHeroPhotoCount } from "./constants";
 
@@ -26,7 +26,7 @@ const PAGES = [
   { id: "entreprises", label: "Entreprises & lieux", href: "/entreprises" },
 ];
 const PAGE_SLOTS = [
-  { id: "intro", label: "Photo d'en-tête", hint: "À droite du titre, en haut de la page" },
+  { id: "intro", label: "Photo d'en-tête", hint: "La grande photo en haut de la page" },
   { id: "menu", label: "Photo du menu", hint: "Aperçu quand on survole le menu" },
 ];
 
@@ -88,10 +88,12 @@ export default function AdminVitrine({
     onStatus?.(result.message);
   }
 
-  function pick(photo) {
+  // Les dimensions de la photo servent à la disposer selon son sens (paysage ou portrait).
+  async function pick(photo) {
     const { kind, key } = target;
     setTarget(null);
-    save(kind, key, photo);
+    const size = await measure(photo.src);
+    save(kind, key, { ...photo, ...size });
   }
 
   const groups = Object.entries(PAGE_LABELS)
