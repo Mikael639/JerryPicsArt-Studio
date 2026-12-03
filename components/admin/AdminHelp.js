@@ -3,95 +3,125 @@
 import { useEffect, useState } from "react";
 import { ADMIN_HELP } from "./adminHelpContent";
 
-// Encadré « À quoi sert cette section ? » en haut de chaque section de l'administration.
-// Ouvert la première fois ; une fois refermé, il reste fermé pour cette section (mémorisé dans ce navigateur).
-const STORAGE_KEY = "admin-help-closed";
+// Aide de la section ouverte dans l'administration, masquée par défaut :
+// - en haut de la section, une ligne « À quoi sert … ? » qui déplie l'explication ;
+// - un bouton « ? » flottant (au-dessus de la flèche « remonter »), toujours accessible en faisant défiler,
+//   qui ouvre la même explication dans une fenêtre (en bas de l'écran sur téléphone).
 
-function readClosed() {
-  try {
-    const value = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "[]");
-    return Array.isArray(value) ? value : [];
-  } catch {
-    return [];
-  }
-}
-
-function writeClosed(list) {
-  try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
-  } catch {
-    // Navigation privée ou stockage bloqué : l'encadré se rouvrira simplement à la prochaine visite.
-  }
+function HelpBody({ help }) {
+  return (
+    <dl className="space-y-2.5 leading-relaxed">
+      <div>
+        <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink/50">À quoi ça sert</dt>
+        <dd>{help.what}</dd>
+      </div>
+      {help.where?.length ? (
+        <div>
+          <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink/50">Où ça apparaît sur le site</dt>
+          <dd className="flex flex-wrap gap-x-3 gap-y-1">
+            {help.where.map((place) => (
+              <a
+                key={place.href + place.label}
+                href={place.href}
+                target="_blank"
+                rel="noreferrer"
+                className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
+              >
+                {place.label} ↗
+              </a>
+            ))}
+          </dd>
+        </div>
+      ) : null}
+      {help.tip ? (
+        <div>
+          <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink/50">Bon à savoir</dt>
+          <dd>{help.tip}</dd>
+        </div>
+      ) : null}
+    </dl>
+  );
 }
 
 export default function AdminHelp({ id }) {
   const help = ADMIN_HELP[id];
-  const [open, setOpen] = useState(true);
+  const [inlineOpen, setInlineOpen] = useState(false);
+  const [sheetOpen, setSheetOpen] = useState(false);
 
-  // Lu après l'affichage : le serveur ne connaît pas ce que le navigateur a mémorisé.
+  // Changement de section : l'aide se replie.
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setOpen(!readClosed().includes(id));
+    setInlineOpen(false);
+    setSheetOpen(false);
   }, [id]);
+
+  // Fenêtre ouverte : Échap la ferme.
+  useEffect(() => {
+    if (!sheetOpen) return undefined;
+    const onKey = (event) => {
+      if (event.key === "Escape") setSheetOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [sheetOpen]);
 
   if (!help) return null;
 
-  function handleToggle(event) {
-    const nextOpen = event.currentTarget.open;
-    if (nextOpen === open) return;
-    setOpen(nextOpen);
-    const others = readClosed().filter((item) => item !== id);
-    writeClosed(nextOpen ? others : [...others, id]);
-  }
-
   return (
-    <details
-      open={open}
-      onToggle={handleToggle}
-      className="group rounded-2xl border border-accent/25 bg-accent/5 px-4 py-3 text-sm text-ink/75"
-    >
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-bold text-ink">
-        <span>
-          <span aria-hidden="true" className="mr-2 inline-flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[11px] text-paper">
+    <>
+      <div className="text-sm text-ink/75">
+        <button
+          type="button"
+          onClick={() => setInlineOpen((open) => !open)}
+          aria-expanded={inlineOpen}
+          className="inline-flex items-center gap-2 rounded-full px-1 py-1 text-ink/65 transition hover:text-ink"
+        >
+          <span aria-hidden="true" className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-ink text-[11px] font-bold text-paper">
             ?
           </span>
-          À quoi sert « {help.title} » ?
-        </span>
-        <span className="text-xs font-normal text-ink/50">
-          <span className="group-open:hidden">Afficher l&apos;aide</span>
-          <span className="hidden group-open:inline">Masquer l&apos;aide</span>
-        </span>
-      </summary>
-      <dl className="mt-3 space-y-2.5 leading-relaxed">
-        <div>
-          <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink/50">À quoi ça sert</dt>
-          <dd>{help.what}</dd>
+          <span className="underline decoration-ink/25 underline-offset-4">À quoi sert « {help.title} » ?</span>
+        </button>
+        {inlineOpen ? (
+          <div className="mt-2 rounded-2xl border border-accent/25 bg-accent/5 px-4 py-3">
+            <HelpBody help={help} />
+          </div>
+        ) : null}
+      </div>
+
+      {/* Bouton flottant : au-dessus de la flèche « remonter » (en bas à droite). */}
+      <button
+        type="button"
+        onClick={() => setSheetOpen(true)}
+        aria-label={`Aide : à quoi sert « ${help.title} » ?`}
+        className="fixed bottom-20 right-6 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-ink font-serif text-xl text-paper shadow-[0_18px_52px_rgba(12,10,8,0.25)] transition hover:bg-accent md:bottom-24 md:right-8"
+      >
+        ?
+      </button>
+
+      {sheetOpen ? (
+        <div className="fixed inset-0 z-[60] flex items-end justify-center bg-ink/40 md:items-center" onClick={() => setSheetOpen(false)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`À quoi sert « ${help.title} » ?`}
+            onClick={(event) => event.stopPropagation()}
+            className="max-h-[80vh] w-full overflow-y-auto rounded-t-3xl bg-paper p-6 text-sm text-ink/80 shadow-2xl md:max-w-lg md:rounded-3xl"
+          >
+            <div className="mb-4 flex items-start justify-between gap-4">
+              <p className="font-serif text-2xl leading-tight text-ink">À quoi sert « {help.title} » ?</p>
+              <button
+                type="button"
+                onClick={() => setSheetOpen(false)}
+                aria-label="Fermer l'aide"
+                className="rounded-full border border-line/25 px-3 py-1 text-xs hover:border-ink"
+              >
+                Fermer
+              </button>
+            </div>
+            <HelpBody help={help} />
+          </div>
         </div>
-        {help.where?.length ? (
-          <div>
-            <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink/50">Où ça apparaît sur le site</dt>
-            <dd className="flex flex-wrap gap-x-3 gap-y-1">
-              {help.where.map((place) => (
-                <a
-                  key={place.href + place.label}
-                  href={place.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="underline decoration-ink/30 underline-offset-4 hover:decoration-ink"
-                >
-                  {place.label} ↗
-                </a>
-              ))}
-            </dd>
-          </div>
-        ) : null}
-        {help.tip ? (
-          <div>
-            <dt className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink/50">Bon à savoir</dt>
-            <dd>{help.tip}</dd>
-          </div>
-        ) : null}
-      </dl>
-    </details>
+      ) : null}
+    </>
   );
 }
