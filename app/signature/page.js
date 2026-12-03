@@ -1,8 +1,6 @@
 import PageIntro from "../../components/ui/PageIntro";
-import { Fragment } from "react";
 import Universe, { UniverseNav } from "../../components/ui/Universe";
 import PullQuote from "../../components/ui/PullQuote";
-import DoublePage from "../../components/ui/DoublePage";
 import ArticleEnd from "../../components/ui/ArticleEnd";
 import ContactBlock from "../../components/ui/ContactBlock";
 import DarkChapter from "../../components/ui/DarkChapter";
@@ -45,8 +43,6 @@ export default async function SignaturePage() {
   // Textes de la page ; formules, étapes, questions et « À la une » : modifiables dans l'administration (Tarifs & FAQ).
   const copy = await loadPageCopy("signature", lang);
   const univers = await loadUniversForPage("signature", lang);
-  // Double page : vue aérienne du Grand Prix de Monaco, retirée de son univers pour ne pas apparaître deux fois.
-  const doublePage = getUniversPhoto("15HW6cU7mSmgJ4kpCIZxZsK3zpCkcpVWn", lang);
   const introPhoto =
     (await getIntroPhotos())["/signature"] || univers[0]?.images?.[0] || null;
 
@@ -121,17 +117,9 @@ export default async function SignaturePage() {
           <div className="space-y-20 md:space-y-28">
             {/* 5. Citation de Jerry */}
             <PullQuote text={copy.quote} />
+            {/* Les vues aériennes du Grand Prix de Monaco (ancienne double page) sont passées sur la page Événements. */}
             {univers.slice(2).map((item, index) => (
-              <Fragment key={item.slug}>
-                <Universe
-                  univers={item}
-                  number={index + 3}
-                  excludeIds={
-                    item.slug === "sport" && doublePage ? [doublePage.id] : []
-                  }
-                />
-                {index === 0 ? <DoublePage photo={doublePage} /> : null}
-              </Fragment>
+              <Universe key={item.slug} univers={item} number={index + 3} />
             ))}
           </div>
 

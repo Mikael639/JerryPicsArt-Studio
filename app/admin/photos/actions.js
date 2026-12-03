@@ -23,8 +23,8 @@ import { getAdminContent } from "../../../lib/adminContent";
 import { updateSiteContent } from "../../../lib/siteContent";
 import { updateLayout } from "../../../lib/layoutContent";
 import { setVitrinePhoto, setVitrineWedding } from "../../../lib/vitrineContent";
-import { getUniversOverrides, updateUniversOverride } from "../../../lib/universContent";
-import { getUniversList } from "../../../data/univers";
+import { getUniversOverrides, moveUniversPhoto, updateUniversOverride } from "../../../lib/universContent";
+import { getUniversList, redistributeUniversImages } from "../../../data/univers";
 import { deleteR2Object, isR2Configured, uploadR2Object } from "../../../lib/r2Storage";
 import { createB2bDeckUploadTicket, getB2bDeck, publishB2bDeck } from "../../../lib/b2bDeckStore";
 import { getJournalForAdmin, saveJournal } from "../../../lib/journalAdmin";
@@ -797,8 +797,30 @@ function findUniversPhoto(slug, photoId, overrides) {
   const imported =
     !added &&
     !(current?.removed || []).includes(photoId) &&
-    Boolean(getUniversList().find((item) => item.slug === slug)?.images.some((image) => image.id === photoId));
+    // Photos importées du Drive, y compris celles venues d'un autre univers (« Déplacer vers… »).
+    Boolean(
+      redistributeUniversImages(getUniversList(), overrides)
+        .find((item) => item.slug === slug)
+        ?.images.some((image) => image.id === photoId)
+    );
   return { current, added, imported };
+}
+
+// Déplace une photo vers un autre univers, sur la même page ou une autre (Signature, Événements, Entreprises).
+export async function moveUniversPhotoAction(fromSlug, photoId, toSlug) {
+  const cookieStore = await getAuthorizedCookieStore();
+  if (!cookieStore) return unauthorizedResult();
+
+  try {
+    await moveUniversPhoto(toStringValue(fromSlug), toStringValue(photoId), toStringValue(toSlug), getUniversList());
+    revalidateTag("site-settings");
+    revalidatePath("/", "layout");
+    revalidateAdminViews();
+    const content = await getAdminContent();
+    return createActionResult({ ok: true, message: "Photo déplacée.", data: content.universList });
+  } catch (error) {
+    return createActionResult({ ok: false, message: error.message || "Impossible de déplacer cette photo." });
+  }
 }
 
 // Ajout de photos à un univers par envoi direct : redimensionnement à 2 400 px, envoi sur R2, enregistrement.
