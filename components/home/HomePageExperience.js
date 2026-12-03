@@ -563,12 +563,15 @@ export default function HomePageExperience({
       </section>
 
       {/* Le Journal : trois récits (un mariage, un événement, une marque). Rien tant qu'il n'y a pas d'article. */}
-      <JournalCards
-        articles={journalArticles}
-        eyebrow={copy.journalEyebrow}
-        title={copy.journalTitle}
-        readLabel={copy.journalRead}
-      />
+      {/* Sur le fond sombre de la fin de l'accueil : couleurs inversées (texte clair), comme les autres pages. */}
+      <div className="dark-chapter">
+        <JournalCards
+          articles={journalArticles}
+          eyebrow={copy.journalEyebrow}
+          title={copy.journalTitle}
+          readLabel={copy.journalRead}
+        />
+      </div>
 
       <ArticleEnd />
 

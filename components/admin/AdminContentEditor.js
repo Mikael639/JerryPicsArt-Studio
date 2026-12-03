@@ -9,17 +9,17 @@ import { PRESTATION_OPTIONS, REFERENCE_GROUPS } from "../../lib/contentOptions";
 // Éditeur générique des contenus du site : avis, chiffres, références, textes des séries.
 const CONFIGS = {
   testimonials: {
-    title: "Avis clients",
-    help: "Publiez uniquement de vrais avis, avec l'accord de la personne. Tant qu'il n'y en a aucun, la section reste masquée sur le site.",
-    itemLabel: "Avis",
-    addLabel: "Ajouter un avis",
+    title: "Témoignages : ils sont passés devant l'objectif",
+    help: "Le message et la photo des personnes que vous avez photographiées. Ils s'affichent dans « Ils racontent » : sur l'accueil et, pour un mariage, sur la page Mariage à côté de leur photo. Publiez uniquement de vrais messages et des photos validés par les personnes. Ajoutez, modifiez, puis cliquez sur Enregistrer.",
+    itemLabel: "Témoignage",
+    addLabel: "Ajouter un témoignage",
     empty: { texte: "", auteur: "", prestation: "mariage" },
     photo: true,
     fields: [
-      { key: "texte", label: "Avis", kind: "textarea", max: 600 },
+      { key: "texte", label: "Leur message", kind: "textarea", max: 600 },
       { key: "texteCourt", label: "Version courte pour l'accueil (facultatif)", kind: "textarea", max: 300 },
-      { key: "auteur", label: "Nom ou prénom et fonction", kind: "text", max: 120 },
-      { key: "texteEn", label: "Avis en anglais (facultatif, sinon le français est affiché)", kind: "textarea", max: 600 },
+      { key: "auteur", label: "Leurs noms (ex. Justice et Gastline) ou prénom et fonction", kind: "text", max: 120 },
+      { key: "texteEn", label: "Message en anglais (facultatif, sinon le français est affiché)", kind: "textarea", max: 600 },
       { key: "texteCourtEn", label: "Version courte en anglais (facultatif)", kind: "textarea", max: 300 },
       { key: "auteurEn", label: "Fonction en anglais (facultatif)", kind: "text", max: 120 },
       { key: "prestation", label: "Type de prestation", kind: "select", options: PRESTATION_OPTIONS },

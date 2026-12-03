@@ -754,10 +754,25 @@ export async function uploadClientLogoAction(formData) {
       buffer,
       contentType: file.type,
     });
-    return createActionResult({ ok: true, message: "Logo envoyé.", data: { logo: publicUrl, width, height } });
+    const light = await isLightLogo(buffer);
+    return createActionResult({ ok: true, message: "Logo envoyé.", data: { logo: publicUrl, width, height, light } });
   } catch (error) {
     return createActionResult({ ok: false, message: error.message || "Impossible d'envoyer ce logo." });
   }
+}
+
+// Logo blanc sur fond transparent ? (pixels visibles presque tous clairs) : il faudra l'assombrir à l'affichage.
+async function isLightLogo(buffer) {
+  const { data, info } = await sharp(buffer).ensureAlpha().resize(200, 200, { fit: "inside" }).raw().toBuffer({ resolveWithObject: true });
+  let visible = 0;
+  let bright = 0;
+  for (let i = 0; i < data.length; i += info.channels) {
+    if (data[i + 3] < 128) continue;
+    visible += 1;
+    if (0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2] > 200) bright += 1;
+  }
+  const transparent = visible < (data.length / info.channels) * 0.95;
+  return transparent && visible > 0 && bright / visible > 0.8;
 }
 
 const UNIVERS_MAX_SIDE = 2400;

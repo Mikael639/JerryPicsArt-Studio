@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { updateSiteContentAction, uploadClientLogoAction } from "../../app/admin/photos/actions";
+import { logoStyle } from "../../lib/logoStyle";
 
 function inputClass() {
   return "w-full rounded-xl border border-line/25 bg-paper px-3 py-2 text-sm outline-none focus:border-accent";
@@ -84,8 +85,9 @@ export default function AdminClientsEditor({ initialItems = [], onStatus, onErro
         <h2 className="font-serif text-3xl">Logos clients</h2>
         <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink/65">
           La bande « Ils nous ont fait confiance » de la page Entreprises &amp; lieux. Utilisez uniquement des logos
-          officiels (PNG, WebP ou JPEG), de préférence sombres ou en couleur sur fond blanc ou transparent : ils
-          s&rsquo;affichent en gris, le fond blanc disparaît. Sans logo, le nom s&rsquo;affiche en texte.
+          officiels (PNG, WebP ou JPEG). Ils s&rsquo;affichent en gris, comme dans l&rsquo;aperçu ici. Un logo blanc sur fond
+          transparent est reconnu à l&rsquo;envoi et assombri (case « Logo blanc », à corriger si besoin). Sans logo, le
+          nom s&rsquo;affiche en texte.
         </p>
       </div>
 
@@ -100,6 +102,7 @@ export default function AdminClientsEditor({ initialItems = [], onStatus, onErro
                   width={item.width}
                   height={item.height}
                   className="max-h-full w-auto object-contain"
+                  style={logoStyle(item)}
                 />
               ) : (
                 <span className="text-center text-[10px] uppercase tracking-wide text-ink/40">Texte</span>
@@ -123,9 +126,15 @@ export default function AdminClientsEditor({ initialItems = [], onStatus, onErro
               />
             </label>
             {item.logo ? (
+              <label className="flex items-center gap-1.5 text-xs text-ink/70" title="À cocher si le logo est blanc sur fond transparent : il sera assombri pour rester lisible.">
+                <input type="checkbox" checked={item.light === true} onChange={(event) => update(index, { light: event.target.checked })} />
+                Logo blanc
+              </label>
+            ) : null}
+            {item.logo ? (
               <button
                 type="button"
-                onClick={() => update(index, { logo: "", width: 0, height: 0 })}
+                onClick={() => update(index, { logo: "", width: 0, height: 0, light: false })}
                 className="rounded-full border border-line/25 px-3 py-1.5 text-xs hover:border-ink"
               >
                 Retirer le logo

@@ -126,7 +126,7 @@ export default function AdminPhotosClient({
       urgent: pendingMessagesCount > 0,
       badgeLabel: pendingMessagesCount > 0 ? `${pendingMessagesCount} à traiter` : undefined,
     },
-    { id: "reviews", label: "Avis clients" },
+    { id: "reviews", label: "Témoignages & avis" },
     { id: "journal", label: "Journal" },
     { id: "settings", label: "Textes & réglages" },
   ];
@@ -637,13 +637,13 @@ export default function AdminPhotosClient({
       {/* ONGLET 5 : AVIS CLIENTS (INVITATIONS TRUSTPILOT & TÉMOIGNAGES) */}
       {activeTab === "reviews" ? (
         <div className="space-y-6">
-          <AdminReviewInvitationForm onStatus={setStatusMessage} onError={setErrorMessage} />
           <AdminContentEditor
             kind="testimonials"
             initialItems={content.testimonials}
             onStatus={setStatusMessage}
             onError={setErrorMessage}
           />
+          <AdminReviewInvitationForm onStatus={setStatusMessage} onError={setErrorMessage} />
         </div>
       ) : null}
 
