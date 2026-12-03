@@ -256,21 +256,33 @@ export default function AdminPhotosClient({
       return;
     }
 
-    const formData = new FormData();
-    uploadFiles.forEach((file) => {
+    // Une photo par envoi : un envoi groupé dépasserait vite la limite de taille du serveur (4 Mo).
+    let result = null;
+    let sent = 0;
+    for (const [index, file] of uploadFiles.entries()) {
+      setStatusMessage(`Envoi de la photo ${index + 1} sur ${uploadFiles.length}...`);
+      const formData = new FormData();
       formData.append("files", file);
-    });
-    formData.append("title", uploadForm.title);
-    formData.append("alt", uploadForm.alt);
-    formData.append("category", uploadForm.category);
-    formData.append("roles", JSON.stringify(uploadForm.roles));
-    formData.append("isPublished", String(uploadForm.isPublished));
-    formData.append("isPinned", String(uploadForm.isPinned));
+      formData.append("title", uploadForm.title);
+      formData.append("alt", uploadForm.alt);
+      formData.append("category", uploadForm.category);
+      formData.append("roles", JSON.stringify(uploadForm.roles));
+      formData.append("isPublished", String(uploadForm.isPublished));
+      formData.append("isPinned", String(uploadForm.isPinned));
+      try {
+        result = await uploadAdminPhotosAction(formData);
+      } catch {
+        result = { ok: false, message: `La photo « ${file.name} » est trop lourde ou la connexion a été coupée.` };
+      }
+      if (!result.ok) break;
+      sent += 1;
+    }
 
-    const result = await uploadAdminPhotosAction(formData);
-
-    if (!result.ok) {
-      setErrorMessage(result.message || "Échec de l'envoi.");
+    if (!result?.ok) {
+      setErrorMessage(
+        `${sent ? `${sent} photo(s) envoyée(s), puis : ` : ""}${result?.message || "Échec de l'envoi."}`
+      );
+      if (sent && result?.data) setPhotos(result.data);
       setIsUploading(false);
       return;
     }
@@ -281,7 +293,7 @@ export default function AdminPhotosClient({
     setPhotos(result.data || []);
     setSelectedUniverse(uploadedCategory || "all");
     setActiveTab("photos");
-    setStatusMessage(result.message || `${uploadForm.files.length} photo(s) ajoutée(s).`);
+    setStatusMessage(`${sent} photo(s) ajoutée(s).`);
     setIsUploading(false);
   }
 
