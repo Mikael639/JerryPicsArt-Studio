@@ -137,6 +137,17 @@ html[data-theme="dark"] .universe-nav {
   --color-white: rgba(255, 255, 255, 0.08);
 }
 
+/* La barre du menu mobile ouvert reprend le papier clair du menu, même depuis une section sombre. */
+@media (width < 80rem) {
+  html[data-theme="dark"] header[data-menu-open="true"] {
+    --accent: inherit;
+    --ink: inherit;
+    --paper: inherit;
+    --line: inherit;
+    --color-white: #fff;
+  }
+}
+
 /* Sortie de page en fondu (voir components/PageTransition.js) */
 main,
 footer {

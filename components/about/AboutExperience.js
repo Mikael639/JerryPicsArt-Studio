@@ -144,7 +144,8 @@ export default function AboutExperience({ aboutCopy = defaultAboutCopy, stats = 
           </div>
 
           <motion.div
-            className="self-center lg:pl-8"
+            id="parcours"
+            className="scroll-mt-24 self-center lg:pl-8"
             {...getRevealProps(reduceMotion, 0.08)}
           >
             <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-ink/40">{pageCopy.storyEyebrow}</p>

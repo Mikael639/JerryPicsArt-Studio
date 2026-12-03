@@ -27,15 +27,16 @@ const CONFIGS = {
   },
   stats: {
     title: "Chiffres",
-    help: "Affichés sur l'accueil et la page À propos. Un chiffre à 0 n'est pas affiché.",
+    help: "À propos présente tous les chiffres positifs. L’accueil reprend les trois premiers qui ont un texte court, dans l’ordre de cette liste.",
     itemLabel: "Chiffre",
     addLabel: "Ajouter un chiffre",
-    empty: { prefixe: "", valeur: 0, suffixe: "+", libelle: "", precision: "" },
+    empty: { prefixe: "", valeur: 0, suffixe: "+", libelle: "", precision: "", accueil: "" },
     fields: [
       { key: "prefixe", label: "Début du grand texte (ex. Depuis)", kind: "text", max: 12 },
       { key: "valeur", label: "Chiffre", kind: "number" },
       { key: "suffixe", label: "Fin du grand texte (ex. + ou pays)", kind: "text", max: 24 },
       { key: "libelle", label: "Petit texte sous le chiffre", kind: "text", max: 200 },
+      { key: "accueil", label: "Texte court pour l’accueil (facultatif)", kind: "text", max: 200 },
       { key: "precision", label: "Précision (facultatif)", kind: "text", max: 80 },
     ],
   },

@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { useEffect, useRef } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { siteAsset } from "../../lib/publicAssets";
 import { logoHeightFromSize, logoStyleOnDark } from "../../lib/logoStyle";
 import { stats as defaultStats } from "../../data/stats";
@@ -11,6 +12,9 @@ import { useLanguage } from "../LanguageProvider";
 export function getRevealProps(reduceMotion, delay = 0, amount = 0.24) {
   if (reduceMotion) {
     return {
+      initial: false,
+      animate: { opacity: 1, y: 0 },
+      transition: { duration: 0 },
       viewport: { once: true, amount },
     };
   }
@@ -40,51 +44,35 @@ export const wordRevealVariant = {
   show: { opacity: 1, y: 0, transition: { duration: 1, ease: [0.16, 1, 0.3, 1] } },
 };
 
-// Chiffres affichés en dur (jamais « 0+ ») ; un chiffre à 0 est masqué. Source : data/stats.js
-export function StatsSection({ reduceMotion, items = defaultStats, copy: copyOverride }) {
+export function StatsSection({ items = defaultStats, copy: copyOverride }) {
   const { lang } = useLanguage();
   const copy = copyOverride || HOME_PAGE_COPY[lang] || HOME_PAGE_COPY.fr;
-  const visibleItems = items.filter((item) => item.valeur > 0).map((item) => translateStat(item, lang));
+  const visibleItems = items.filter((item) => item.valeur > 0 && item.accueil).slice(0, 3).map((item) => translateStat(item, lang));
   if (!visibleItems.length) return null;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 md:px-8">
-      <MotionBlock
-        reduceMotion={reduceMotion}
-        className="rounded-panel border border-line/12 bg-[linear-gradient(180deg,rgba(255,255,255,0.92),rgba(255,255,255,0.62))] p-8 shadow-[0_24px_80px_rgba(12,10,8,0.06)] backdrop-blur-md md:p-12"
-      >
-        <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.32em] text-ink/40">{copy.statsEyebrow}</p>
-            <h2 className="mt-3 max-w-2xl font-serif text-3xl leading-tight tracking-[-0.03em] md:text-5xl">
-              {copy.statsTitle}
-            </h2>
-          </div>
-        </div>
-
-        <dl className={`mt-10 grid gap-6 sm:grid-cols-2 ${visibleItems.length > 2 ? "lg:grid-cols-3" : ""}`}>
-          {visibleItems.map((item, index) => (
-            <motion.div
-              key={`${item.prefixe}${item.valeur}${item.suffixe}`}
-              {...getRevealProps(reduceMotion, index * 0.08, 0.3)}
-              className="border-t border-line/16 pt-5"
-            >
-              <dd className="font-serif text-4xl leading-[1.05] tracking-[-0.04em] text-ink md:text-5xl">
-                {/* Une année (« Depuis 2022 ») ne se compte pas : elle s'affiche telle quelle. */}
-                <CountUp
-                  value={item.valeur}
-                  prefix={item.prefixe}
-                  suffix={item.suffixe}
-                  animated={item.valeur < 1900}
-                  delay={index * 0.12}
-                />
-              </dd>
-              <dt className="mt-4 text-base leading-snug text-ink/65">{item.libelle}</dt>
-              {item.precision ? <p className="mt-1 text-sm text-ink/45">{item.precision}</p> : null}
-            </motion.div>
-          ))}
-        </dl>
-      </MotionBlock>
+    <section aria-labelledby="chiffres-titre" data-cursor-surface="dark" className="bg-[#0c0a08] text-paper">
+      <div className="mx-auto max-w-7xl px-5 md:px-8">
+        {copy.statsEyebrow ? <p className="mb-3 text-xs font-semibold tracking-widest">{copy.statsEyebrow}</p> : null}
+        <h2 id="chiffres-titre" className="font-serif text-4xl leading-tight tracking-[-0.035em] md:text-6xl">{copy.statsTitle}</h2>
+        <ul className="mt-7 grid md:auto-cols-fr md:grid-flow-col md:gap-10">
+          {visibleItems.map((item, index) => {
+            const wordSuffix = /^\s*\p{L}/u.test(item.suffixe);
+            return (
+              <li key={index} className="grid min-h-26 grid-cols-[minmax(0,0.72fr)_minmax(0,1fr)] items-center gap-3 border-t border-[#605247] py-4 md:flex md:flex-col md:items-start md:justify-end md:gap-5 md:py-7">
+                <span className="min-w-0 break-words font-serif text-[clamp(2.75rem,14vw,4rem)] leading-[0.92] tracking-[-0.045em] text-[#e1b494] md:text-7xl">
+                  {item.prefixe ? <span className="mb-1 block font-sans text-[10px] font-semibold uppercase leading-tight tracking-[0.12em]">{item.prefixe}</span> : null}
+                  <CountUp value={item.valeur} suffix={wordSuffix ? "" : item.suffixe} animated={item.valeur < 1900} delay={index * 0.12} />
+                </span>
+                <span className="text-[15px] leading-snug text-balance md:text-lg">{wordSuffix ? `${item.suffixe.trim()} ` : ""}{item.accueil}</span>
+              </li>
+            );
+          })}
+        </ul>
+        <Link href="/a-propos#parcours" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold underline decoration-[#b68b6f] underline-offset-[6px] hover:decoration-current">
+          {copy.statsLink}
+        </Link>
+      </div>
     </section>
   );
 }
