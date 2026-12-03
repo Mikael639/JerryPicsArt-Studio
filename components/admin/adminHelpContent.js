@@ -86,7 +86,7 @@ export const ADMIN_HELP = {
   },
   accueil: {
     title: "Page d'accueil",
-    what: "Le grand titre et le sous-titre du haut de l'accueil, et le texte des quatre cartes « Ce que je photographie ».",
+    what: "Le grand titre et le sous-titre du haut de l'accueil, le texte des quatre cartes « Ce que je photographie » et les titres de chaque section de l'accueil.",
     where: [{ label: "Accueil", href: "/" }],
     tip: "Ces textes sont en français. Si vous videz une carte, son texte d'origine revient.",
   },

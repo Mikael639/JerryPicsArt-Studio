@@ -122,6 +122,47 @@ export default function AdminOffersEditor({ onStatus, onError }) {
         </div>
       </div>
 
+      {/* En-tête : les premiers textes de la page, à côté de la grande photo. */}
+      {current.intro ? (
+        <section className="space-y-3">
+          <h3 className="font-serif text-2xl">En-tête de la page</h3>
+          <p className="text-sm text-ink/60">
+            Les premiers textes de la page. La photo à côté se choisit dans Vitrine du site &gt; Pages du site. Un champ vide
+            reprend le texte d&apos;origine.
+          </p>
+          <div className="grid gap-3 rounded-xl border border-line/15 bg-paper/50 p-4 md:grid-cols-2">
+            {[
+              ["eyebrow", "Petit titre (au-dessus du titre)", 60],
+              ["title", "Titre", 160],
+              ["ctaLabel", "Texte du bouton", 60],
+            ].map(([key, label, max]) => (
+              <Field key={key} label={label}>
+                <input
+                  value={current.intro[key] || ""}
+                  maxLength={max}
+                  onChange={(event) => update("intro", { ...current.intro, [key]: event.target.value })}
+                  className={inputClass}
+                />
+              </Field>
+            ))}
+            {[
+              ["lead", "Accroche (sous le titre)", 400],
+              ["bridge", "Phrase de présentation", 600],
+            ].map(([key, label, max]) => (
+              <Field key={key} label={label} wide>
+                <textarea
+                  rows={2}
+                  value={current.intro[key] || ""}
+                  maxLength={max}
+                  onChange={(event) => update("intro", { ...current.intro, [key]: event.target.value })}
+                  className={inputClass}
+                />
+              </Field>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
       {/* À la une (Signature) : la série mise en avant comme un sujet de couverture. */}
       {config.feature && current.feature ? (
         <section className="space-y-3">

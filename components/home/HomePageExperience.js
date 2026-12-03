@@ -99,7 +99,11 @@ export default function HomePageExperience({
   journalArticles = [],
 }) {
   const { lang } = useLanguage();
-  const copy = HOME_PAGE_COPY[lang] || HOME_PAGE_COPY.fr;
+  // Titres des sections : ceux modifiés dans l'administration (Textes & réglages > Page d'accueil), en français.
+  const copy = {
+    ...(HOME_PAGE_COPY[lang] || HOME_PAGE_COPY.fr),
+    ...(lang !== "en" ? siteText.sections || {} : {}),
+  };
   const reduceMotion = useReducedMotion();
   const calmDevice = useCalmMotion();
 
@@ -548,9 +552,9 @@ export default function HomePageExperience({
       </div>
 
       {/* Logos : les mêmes que « Logos clients » dans l'administration. */}
-      <PartnersSection reduceMotion={reduceMotion} items={clients} />
+      <PartnersSection reduceMotion={reduceMotion} items={clients} copy={copy} />
 
-      <StatsSection reduceMotion={reduceMotion} items={stats} />
+      <StatsSection reduceMotion={reduceMotion} items={stats} copy={copy} />
 
       {/* « Ils racontent » : les témoignages réels s'affichent dès qu'il y en a (administration > Avis). */}
       <Testimonials
