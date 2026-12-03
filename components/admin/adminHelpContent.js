@@ -107,9 +107,9 @@ export const ADMIN_HELP = {
   },
   references: {
     title: "Références",
-    what: "Les personnalités, maisons, médias et lieux avec qui vous avez travaillé.",
-    where: [{ label: "À propos (« Ils sont passés devant mon objectif »)", href: "/a-propos" }],
-    tip: "Écrivez les noms exactement comme les marques les écrivent.",
+    what: "Une liste en réserve des personnalités, maisons, médias et lieux avec qui vous avez travaillé. Elle n'est plus affichée sur le site depuis le retrait de la bande de noms ; les noms visibles sont ceux de la ligne « Avec » de chaque univers (Textes des univers).",
+    where: [],
+    tip: "Pour changer les noms affichés sous un univers, passez par « Textes des univers ».",
   },
   series: {
     title: "Textes des séries",
