@@ -27,7 +27,7 @@ function Quote({ item, index }) {
         stroke="currentColor"
         strokeWidth="1.45"
         strokeLinejoin="round"
-        className={`mb-5 h-8 w-8 text-accent md:mb-6 md:h-10 md:w-10 ${photo ? "" : "md:mx-auto"}`}
+        className={`mb-4 h-6 w-6 text-accent md:mb-5 md:h-8 md:w-8 ${photo ? "" : "md:mx-auto"}`}
       >
         {[0, 14].map((offset) => (
           <path
