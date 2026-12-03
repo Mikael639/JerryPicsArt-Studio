@@ -34,7 +34,7 @@ export const ADMIN_HELP = {
     title: "Diaporama de l'accueil",
     what: "Les photos qui défilent en grand tout en haut de la page d'accueil.",
     where: [{ label: "Accueil", href: "/" }],
-    tip: "Choisissez des photos en format paysage et très fortes : c'est la première chose que voit un visiteur.",
+    tip: "Jusqu'à 10 photos. Choisissez des photos en format paysage et très fortes : c'est la première chose que voit un visiteur.",
   },
   "photos:univers": {
     title: "Photos des univers",
