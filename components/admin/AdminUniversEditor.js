@@ -8,6 +8,7 @@ import {
   replaceUniversPhotoAction,
   updateUniversAction,
 } from "../../app/admin/photos/actions";
+import { compressImageFile } from "../../lib/imageCompression";
 
 const PAGE_LABELS = {
   signature: "Signature",
@@ -60,10 +61,21 @@ function UniversCard({ univers, mode, onSaved, onStatus, onError }) {
     onError("");
     onStatus("");
 
-    const formData = new FormData();
-    formData.append("slug", univers.slug);
-    files.forEach((file) => formData.append("files", file));
-    const result = await addUniversPhotosAction(formData);
+    // Chaque photo est allégée dans le navigateur (2 400 px) puis envoyée seule : le serveur refuse les envois de plus de 4 Mo.
+    let result = null;
+    for (const [index, original] of files.entries()) {
+      onStatus(`Envoi de la photo ${index + 1} sur ${files.length}...`);
+      try {
+        const { file } = await compressImageFile(original, { maxEdge: 2400, quality: 0.86 });
+        const formData = new FormData();
+        formData.append("slug", univers.slug);
+        formData.append("files", file);
+        result = await addUniversPhotosAction(formData);
+      } catch {
+        result = { ok: false, message: `La photo « ${original.name} » est trop lourde ou la connexion a été coupée.` };
+      }
+      if (!result.ok) break;
+    }
     setIsUploading(false);
 
     if (!result.ok) {
@@ -89,11 +101,17 @@ function UniversCard({ univers, mode, onSaved, onStatus, onError }) {
     onError("");
     onStatus("");
 
-    const formData = new FormData();
-    formData.append("slug", univers.slug);
-    formData.append("photoId", id);
-    formData.append("file", file);
-    const result = await replaceUniversPhotoAction(formData);
+    let result;
+    try {
+      const { file: small } = await compressImageFile(file, { maxEdge: 2400, quality: 0.86 });
+      const formData = new FormData();
+      formData.append("slug", univers.slug);
+      formData.append("photoId", id);
+      formData.append("file", small);
+      result = await replaceUniversPhotoAction(formData);
+    } catch {
+      result = { ok: false, message: "Cette photo est trop lourde ou la connexion a été coupée." };
+    }
     setReplacingId("");
 
     if (!result.ok) {

@@ -41,6 +41,11 @@ const securityHeaders = [
 const nextConfig = {
   // Ne pas annoncer « X-Powered-By: Next.js » à chaque réponse.
   poweredByHeader: false,
+  // Envois de l'administration (photos, logos) : 1 Mo par défaut, trop peu pour une photo. Vercel refuse au-delà de
+  // 4,5 Mo ; les photos sont de toute façon allégées dans le navigateur et envoyées une par une.
+  experimental: {
+    serverActions: { bodySizeLimit: "4mb" },
+  },
   async headers() {
     return [
       { source: "/:path*", headers: securityHeaders },
