@@ -212,6 +212,9 @@ export default function AdminSitePages({
           <Block title="Journée de mariage" hint="Les photos et les textes de chaque moment, de 9 h à 22 h.">
             {vitrine(["wedding"])}
           </Block>
+          <Block title="Vos traditions (en préparation)" hint="La dot et les cérémonies coutumières. Pas encore visible sur le site.">
+            {vitrine(["traditions"])}
+          </Block>
           <Block title="Témoignages « Ils racontent »" hint="Le texte et la photo de chaque couple se gèrent dans leur propre onglet.">
             <LinkButton onClick={() => onOpenTab("reviews")}>Ouvrir Témoignages & avis</LinkButton>
           </Block>

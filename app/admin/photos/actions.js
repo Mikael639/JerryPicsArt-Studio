@@ -22,7 +22,7 @@ import {
 import { getAdminContent } from "../../../lib/adminContent";
 import { updateSiteContent } from "../../../lib/siteContent";
 import { updateLayout } from "../../../lib/layoutContent";
-import { setVitrinePhoto, setVitrineWedding, setVitrineWeddingTexts } from "../../../lib/vitrineContent";
+import { setVitrinePhoto, setVitrineWedding, setVitrineWeddingHidden, setVitrineWeddingTexts } from "../../../lib/vitrineContent";
 import { getUniversOverrides, moveUniversPhoto, updateUniversOverride } from "../../../lib/universContent";
 import { getUniversList, redistributeUniversImages } from "../../../data/univers";
 import { deleteR2Object, isR2Configured, uploadR2Object } from "../../../lib/r2Storage";
@@ -1042,6 +1042,26 @@ export async function sendReviewInvitationAction(input) {
 }
 
 // Textes (heure, titre, phrase, en français et en anglais) d'une étape de la journée de mariage.
+// Journée de mariage : affiche ou masque une étape sur la page Mariage (photos et textes gardés).
+export async function setWeddingHiddenAction(chapter, hidden) {
+  const cookieStore = await getAuthorizedCookieStore();
+  if (!cookieStore) return unauthorizedResult();
+
+  try {
+    const vitrine = await setVitrineWeddingHidden(toStringValue(chapter), Boolean(hidden));
+    revalidateTag("site-settings");
+    revalidatePath("/", "layout");
+    revalidateAdminViews();
+    return createActionResult({
+      ok: true,
+      message: hidden ? "Étape masquée sur le site." : "Étape de nouveau affichée sur le site.",
+      data: vitrine,
+    });
+  } catch (error) {
+    return createActionResult({ ok: false, message: error.message || "Impossible de changer l'affichage de cette étape." });
+  }
+}
+
 export async function setWeddingTextsAction(chapter, texts) {
   const cookieStore = await getAuthorizedCookieStore();
   if (!cookieStore) return unauthorizedResult();

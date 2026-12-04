@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { setWeddingChapterAction, setWeddingTextsAction } from "../../app/admin/photos/actions";
+import { setWeddingChapterAction, setWeddingHiddenAction, setWeddingTextsAction } from "../../app/admin/photos/actions";
 import { PAGES_COPY } from "../../lib/i18n";
 import { MARIAGE_CHAPITRES } from "../../data/mariageJournee";
 import { getMariagePhotos } from "../../lib/mariagePhotos";
@@ -132,7 +132,7 @@ function ChapterTexts({ chapter, index, saved, onSaved, onStatus, onError }) {
   );
 }
 
-function Chapter({ chapter, index, defaults, saved, savedTexts, photos, universList, onSaved, onStatus, onError }) {
+function Chapter({ chapter, index, defaults, saved, savedTexts, hidden, withVisibility, photos, universList, onSaved, onStatus, onError }) {
   const initial = saved?.length ? saved : defaults;
   const [draft, setDraft] = useState(initial);
   const [dirty, setDirty] = useState(false);
@@ -180,6 +180,19 @@ function Chapter({ chapter, index, defaults, saved, savedTexts, photos, universL
     if (await persist(draft)) setDirty(false);
   }
 
+  async function toggleHidden() {
+    setBusy(true);
+    onError?.("");
+    const result = await setWeddingHiddenAction(chapter.key, !hidden);
+    setBusy(false);
+    if (!result.ok) {
+      onError?.(result.message || "Impossible de changer l'affichage de cette étape.");
+      return;
+    }
+    onSaved(result.data);
+    onStatus?.(result.message);
+  }
+
   async function reset() {
     if (await persist([])) {
       setDraft(defaults);
@@ -188,7 +201,7 @@ function Chapter({ chapter, index, defaults, saved, savedTexts, photos, universL
   }
 
   return (
-    <li className="space-y-3 rounded-2xl border border-line/20 bg-white/65 p-3 sm:p-4">
+    <li className={`space-y-3 rounded-2xl border p-3 sm:p-4 ${hidden ? "border-dashed border-line/30 bg-ink/[0.03]" : "border-line/20 bg-white/65"}`}>
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <p className="font-serif text-lg leading-tight">
           <span className="italic text-accent">{savedTexts?.fr?.heure || chapter.heure}</span> ·{" "}
@@ -198,6 +211,23 @@ function Chapter({ chapter, index, defaults, saved, savedTexts, photos, universL
           {draft.length} photo{draft.length > 1 ? "s" : ""} · {saved?.length ? "choisies par vous" : "photos d'origine"}
         </p>
       </div>
+
+      {/* Afficher / masquer l'étape sur le site : ses photos et ses textes restent enregistrés ici. */}
+      {withVisibility ? (
+      <label className="flex cursor-pointer items-center gap-3 text-sm">
+        <input
+          type="checkbox"
+          className="h-4 w-4 accent-ink"
+          checked={!hidden}
+          disabled={busy}
+          onChange={toggleHidden}
+        />
+        <span>
+          Afficher cette étape sur le site
+          {hidden ? <span className="ml-2 rounded-full bg-ink/10 px-2 py-0.5 text-xs text-ink/70">Masquée</span> : null}
+        </span>
+      </label>
+      ) : null}
 
       {draft.length ? (
         <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 md:grid-cols-6">
@@ -284,7 +314,17 @@ function Chapter({ chapter, index, defaults, saved, savedTexts, photos, universL
   );
 }
 
-export default function AdminWeddingDay({ photos, universList, vitrine, onVitrineChange, onStatus, onError }) {
+// only : étapes à montrer (par défaut toutes) ; withVisibility : interrupteur « Afficher cette étape sur le site ».
+export default function AdminWeddingDay({
+  only,
+  withVisibility = true,
+  photos,
+  universList,
+  vitrine,
+  onVitrineChange,
+  onStatus,
+  onError,
+}) {
   // Photos d'origine de chaque étape, dans le même ordre de priorité que la page Mariage : la sélection de Jerry
   // (data/mariagePhotos.mjs), sinon les anciennes photos de data/mariageJournee.js encore présentes dans la photothèque.
   const defaults = useMemo(() => {
@@ -307,7 +347,7 @@ export default function AdminWeddingDay({ photos, universList, vitrine, onVitrin
 
   return (
     <ul className="space-y-3">
-      {CHAPTERS.map((chapter, index) => (
+      {CHAPTERS.map((chapter, index) => (only && !only.includes(chapter.key) ? null : (
         <Chapter
           // La clé change quand l'enregistrement change (retour aux photos d'origine, autre appareil) : brouillon remis à jour.
           key={`${chapter.key}-${JSON.stringify(vitrine.wedding?.[chapter.key] || null)}`}
@@ -316,13 +356,15 @@ export default function AdminWeddingDay({ photos, universList, vitrine, onVitrin
           defaults={defaults[chapter.key]}
           saved={vitrine.wedding?.[chapter.key]}
           savedTexts={vitrine.weddingTexts?.[chapter.key]}
+          hidden={(vitrine.weddingHidden || []).includes(chapter.key)}
+          withVisibility={withVisibility}
           photos={photos}
           universList={universList}
           onSaved={onVitrineChange}
           onStatus={onStatus}
           onError={onError}
         />
-      ))}
+      )))}
     </ul>
   );
 }

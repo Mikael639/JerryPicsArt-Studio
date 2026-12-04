@@ -40,6 +40,10 @@ export async function generateMetadata() {
 
 // Photo d'ouverture : couple dans un jardin, voile en mouvement (identifiant d'une photo « Fashion Wedding »).
 const OPENING_PHOTO_ID = "a3c1892b-45b9-44ff-a99f-ee47b609ad03";
+// Étapes affichées dans la partie sombre de la page (fin de journée).
+const DARK_CHAPTERS = ["cocktail", "soiree"];
+// Étapes en préparation dans l'administration (Pages du site > Mariage > Vos traditions) : jamais affichées ici.
+const PREPARED_CHAPTERS = ["traditions"];
 
 export default async function MariagePage() {
   const [photos, lang, aboutCopy, testimonials] = await Promise.all([
@@ -73,6 +77,12 @@ export default async function MariagePage() {
             .filter((item) => byId.has(item.id))
             .map((item) => ({ ...item, src: byId.get(item.id).src })),
   }));
+  // Étapes masquées dans l'administration : retirées du récit. Le cocktail et la soirée restent dans la partie sombre.
+  const shownChapters = chapters.filter(
+    (chapter) => !PREPARED_CHAPTERS.includes(chapter.key) && !vitrine.weddingHidden.includes(chapter.key)
+  );
+  const lightChapters = shownChapters.filter((chapter) => !DARK_CHAPTERS.includes(chapter.key));
+  const darkChapters = shownChapters.filter((chapter) => DARK_CHAPTERS.includes(chapter.key));
   // Photo d'ouverture : celle choisie dans l'administration (Vitrine du site > Mariage · Photo d'en-tête), sinon la
   // sélection de Jerry (data/mariagePhotos.mjs).
   const chosenOpening = vitrine.pages?.["mariage:intro"];
@@ -150,12 +160,12 @@ export default async function MariagePage() {
           </ul>
         </section>
 
-        <WeddingDay chapters={chapters.slice(0, 4)} quote={copy.quote} priority />
+        <WeddingDay chapters={lightChapters} quote={copy.quote} priority />
       </div>
 
       {/* Le mode sombre commence au milieu de la page, avec le cocktail et la soirée. */}
       <DarkChapter>
-        <WeddingDay chapters={chapters.slice(4)} quote={copy.quote} quoteBefore />
+        <WeddingDay chapters={darkChapters} quote={copy.quote} quoteBefore />
 
         {/* « Ils racontent » : témoignages validés par écrit par les couples (textes dans lib/i18n.js). */}
         <CoupleQuote items={weddingTestimonials} title={copy.testimonialsTitle} />
