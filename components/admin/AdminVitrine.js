@@ -64,7 +64,10 @@ function Slot({ title, hint, currentSrc, isChosen, autoLabel, busy, onChange, on
   );
 }
 
-// only : blocs à afficher (« doors », « pages », « covers », « hero », « wedding », « layout ») ; page : n'afficher que
+// Étapes de la journée de mariage qui ont lieu à heure fixe ; « traditions » se prépare à part.
+const WEDDING_DAY_KEYS = ["preparatifs", "ceremonie", "portrait", "cocktail", "soiree"];
+
+// only : blocs à afficher (« doors », « pages », « covers », « hero », « wedding », « traditions », « layout ») ; page : n'afficher que
 // les photos de cette page (« Pages du site »). Sans ces réglages : toute la vitrine, comme avant.
 export default function AdminVitrine({
   only,
@@ -218,6 +221,7 @@ export default function AdminVitrine({
           (heure, titre, phrase, en français et en anglais) se modifient dans « Textes de l&apos;étape ».
         </p>
         <AdminWeddingDay
+          only={WEDDING_DAY_KEYS}
           photos={photos}
           universList={universList}
           vitrine={vitrine}
@@ -226,6 +230,26 @@ export default function AdminVitrine({
           onError={onError}
         />
       </section>
+      ) : null}
+
+      {show("traditions") ? (
+        <section className="space-y-3">
+          <h2 className={only ? "sr-only" : "font-serif text-2xl"}>Vos traditions</h2>
+          <p className="rounded-2xl border border-accent/25 bg-accent/5 px-4 py-3 text-sm leading-relaxed text-ink/75">
+            En préparation : cette section n&apos;est pas encore visible sur le site. Ajoutez ici les photos et les textes
+            de la dot et des cérémonies coutumières. Quand le contenu sera prêt, elle pourra être ajoutée à la page Mariage.
+          </p>
+          <AdminWeddingDay
+            only={["traditions"]}
+            withVisibility={false}
+            photos={photos}
+            universList={universList}
+            vitrine={vitrine}
+            onVitrineChange={onVitrineChange}
+            onStatus={onStatus}
+            onError={onError}
+          />
+        </section>
       ) : null}
 
       {layout && show("layout") ? (
