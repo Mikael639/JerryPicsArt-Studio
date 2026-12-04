@@ -24,7 +24,7 @@ const supabaseHostname = getSupabaseHostname();
 const r2PublicHostname = getR2PublicHostname();
 
 // Protections de navigateur appliquées à toutes les pages. Pas de Content-Security-Policy complète : elle risquerait de
-// bloquer les scripts de Next.js ou de Vercel Analytics ; seule la partie « qui peut afficher le site dans un cadre » est posée.
+// bloquer les scripts de Next.js ; seule la partie « qui peut afficher le site dans un cadre » est posée.
 const securityHeaders = [
   // Le site ne peut être affiché dans un cadre (iframe) que par lui-même : protège l'admin du « clickjacking ».
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
