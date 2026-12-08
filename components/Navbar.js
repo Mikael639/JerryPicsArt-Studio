@@ -75,7 +75,10 @@ export default function Navbar({ previews = {} }) {
   const [isIdle, setIsIdle] = useState(false);
   const [hasFaded, setHasFaded] = useState(false);
   const headerRef = useRef(null);
-  const hideHeader = isIdle && pathname === "/" && !isOpen;
+  const fadeHeader = isIdle && pathname === "/" && !isOpen;
+  // Ordinateur, toutes les pages : l'en-tête remonte hors de l'écran quand on descend et revient dès qu'on remonte.
+  const [isScrollingDown, setIsScrollingDown] = useState(false);
+  const slideHeader = isScrollingDown && !isOpen;
   // Le bouton « Demander un devis » doit rester visible : l'en-tête ne s'estompe plus.
   const shouldDimOnHome = false;
 
@@ -104,8 +107,16 @@ export default function Navbar({ previews = {} }) {
   }, [isOpen]);
 
   useEffect(() => {
+    const desktop = window.matchMedia("(min-width: 768px)");
+    let lastY = window.scrollY;
     function handleScroll() {
-      setIsScrolled(window.scrollY > 80);
+      const y = window.scrollY;
+      setIsScrolled(y > 80);
+      if (!desktop.matches || y < 200) setIsScrollingDown(false);
+      // Petits mouvements ignorés : l'en-tête ne clignote pas.
+      else if (Math.abs(y - lastY) < 8) return;
+      else setIsScrollingDown(y > lastY);
+      lastY = y;
     }
 
     handleScroll();
@@ -136,20 +147,27 @@ export default function Navbar({ previews = {} }) {
     };
   }, [pathname]);
 
+  // Le sommaire des séries remonte tout en haut quand l'en-tête est parti (voir globals.css).
+  useEffect(() => {
+    document.documentElement.toggleAttribute("data-header-hidden", slideHeader);
+  }, [slideHeader]);
+
   return (
     <>
       <motion.header
         ref={headerRef}
         data-menu-open={isOpen}
         initial={{ y: -100, opacity: 0 }}
-        animate={shouldDimOnHome ? { y: -18, opacity: 0.08 } : { y: 0, opacity: hideHeader ? 0 : 1 }}
+        animate={shouldDimOnHome ? { y: -18, opacity: 0.08 } : { y: slideHeader ? "-100%" : 0, opacity: fadeHeader ? 0 : 1 }}
+        // Navigation au clavier : l'en-tête revient dès qu'un de ses éléments est atteint.
+        onFocusCapture={() => setIsScrollingDown(false)}
         transition={{
           duration: shouldDimOnHome ? 0.7 : 0.45,
           ease: [0.16, 1, 0.3, 1],
-          delay: pathname === "/" && !shouldDimOnHome && !hasFaded ? 2.2 : 0.04,
+          delay: pathname === "/" && !shouldDimOnHome && !hasFaded && !isScrolled ? 2.2 : 0.04,
         }}
         style={{ paddingTop: "env(safe-area-inset-top)" }}
-        className={`fixed inset-x-0 top-0 z-50 border-b backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-500 ${hideHeader ? "pointer-events-none" : ""} ${
+        className={`fixed inset-x-0 top-0 z-50 border-b backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-500 ${fadeHeader ? "pointer-events-none" : ""} ${
           shouldDimOnHome
             ? "pointer-events-none border-transparent bg-paper/0 shadow-none"
             : isScrolled

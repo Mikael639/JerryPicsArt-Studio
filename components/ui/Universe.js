@@ -104,7 +104,7 @@ export function UniverseNav({ items }) {
     <nav
       ref={navRef}
       aria-label={lang === "en" ? "Contents" : "Sommaire"}
-      className={`universe-nav sticky top-[73px] z-30 border-b transition-[background-color,border-color,opacity,visibility] duration-500 border-line/12 ${
+      className={`universe-nav sticky top-[73px] z-30 border-b transition-[top,background-color,border-color,opacity,visibility] duration-500 border-line/12 ${
         pastLast ? "invisible opacity-0" : ""
       } bg-paper/92 backdrop-blur-md ${stuck ? "" : "md:border-b-0 md:bg-transparent md:backdrop-blur-none"}`}
     >
