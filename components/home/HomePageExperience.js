@@ -48,11 +48,14 @@ const PORTRAIT_RATIO = 1.3;
 function HeroImage({ photo, alt, priority = false, position, mobilePosition }) {
   const [ratio, setRatio] = useState(() => heroRatios.get(photo.src) || 0);
   const portrait = ratio > 0 && ratio < PORTRAIT_RATIO;
+  // Photo en paysage sur téléphone : elle occupe une bande de l'écran (moins recadrée) sur un fond flou.
+  const landscape = ratio >= PORTRAIT_RATIO;
 
   return (
     <>
-      {/* Fond : la même photo, minuscule et agrandie (donc floue), qui remplit les côtés (ordinateur seulement). */}
-      {portrait ? (
+      {/* Fond : la même photo, floue, qui remplit le vide : les côtés d'une photo verticale sur ordinateur,
+          le haut et le bas d'une photo en paysage sur téléphone. */}
+      {portrait || landscape ? (
         <Image
           src={photo.src}
           alt=""
@@ -60,27 +63,29 @@ function HeroImage({ photo, alt, priority = false, position, mobilePosition }) {
           sizes="6vw"
           quality={75}
           aria-hidden="true"
-          className="hidden scale-110 object-cover opacity-70 md:block"
+          className={`scale-110 object-cover opacity-70 ${portrait ? "hidden md:block" : "blur-2xl md:hidden"}`}
         />
       ) : null}
-      <Image
-        src={photo.src}
-        alt={alt}
-        fill
-        priority={priority}
-        sizes="100vw"
-        data-portrait={portrait ? "" : undefined}
-        aria-hidden={alt ? undefined : "true"}
-        onLoad={(event) => {
-          const { naturalWidth, naturalHeight } = event.currentTarget;
-          if (!naturalWidth || !naturalHeight) return;
-          const next = naturalWidth / naturalHeight;
-          heroRatios.set(photo.src, next);
-          setRatio(next);
-        }}
-        className="hero-main-image object-cover sharpen-img"
-        style={{ "--hero-position": position, "--hero-mobile-position": mobilePosition }}
-      />
+      <div className={landscape ? "absolute inset-x-0 top-[17%] h-[48%] md:top-0 md:h-full" : "absolute inset-0"}>
+        <Image
+          src={photo.src}
+          alt={alt}
+          fill
+          priority={priority}
+          sizes="100vw"
+          data-portrait={portrait ? "" : undefined}
+          aria-hidden={alt ? undefined : "true"}
+          onLoad={(event) => {
+            const { naturalWidth, naturalHeight } = event.currentTarget;
+            if (!naturalWidth || !naturalHeight) return;
+            const next = naturalWidth / naturalHeight;
+            heroRatios.set(photo.src, next);
+            setRatio(next);
+          }}
+          className="hero-main-image object-cover sharpen-img"
+          style={{ "--hero-position": position, "--hero-mobile-position": mobilePosition }}
+        />
+      </div>
     </>
   );
 }
@@ -324,6 +329,11 @@ export default function HomePageExperience({
                 height={1}
                 sizes="100vw"
                 loading="eager"
+                // Format retenu d'avance : la diapositive suivante s'affiche directement avec la bonne mise en page.
+                onLoad={(event) => {
+                  const { naturalWidth, naturalHeight } = event.currentTarget;
+                  if (naturalWidth && naturalHeight) heroRatios.set(nextHeroPhoto.src, naturalWidth / naturalHeight);
+                }}
                 aria-hidden="true"
               />
             </div>
