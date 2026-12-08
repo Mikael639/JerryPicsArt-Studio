@@ -52,12 +52,15 @@ function goToUniverse(event, slug, setActiveSlug) {
   setActiveSlug(slug);
 }
 
-// Sommaire numéroté des univers de la page, collant sur téléphone (sous l'en-tête). L'univers lu est souligné.
-// Une fois le dernier univers passé, il s'efface sur téléphone pour ne pas couvrir la suite de la page.
+// Sommaire numéroté des univers de la page, qui suit le défilement (sous l'en-tête). L'univers lu est souligné.
+// Une fois le dernier univers passé, il s'efface pour ne pas couvrir la suite de la page.
 export function UniverseNav({ items }) {
   const { lang } = useLanguage();
   const [activeSlug, setActiveSlug] = useState("");
   const [pastLast, setPastLast] = useState(false);
+  // Accroché sous l'en-tête : sur ordinateur, il prend un fond et des vignettes plus petites.
+  const [stuck, setStuck] = useState(false);
+  const navRef = useRef(null);
 
   useEffect(() => {
     const last = document.getElementById(items[items.length - 1]?.slug);
@@ -66,7 +69,8 @@ export function UniverseNav({ items }) {
     const check = () => {
       frame = 0;
       // 140 px : hauteur de l'en-tête et du sommaire réunis.
-      setPastLast(last.getBoundingClientRect().bottom < 140);
+      setPastLast(last.getBoundingClientRect().bottom < 160);
+      setStuck(Boolean(navRef.current) && navRef.current.getBoundingClientRect().top <= 74);
     };
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(check);
@@ -98,12 +102,13 @@ export function UniverseNav({ items }) {
 
   return (
     <nav
+      ref={navRef}
       aria-label={lang === "en" ? "Contents" : "Sommaire"}
       className={`universe-nav sticky top-[73px] z-30 border-b transition-[background-color,border-color,opacity,visibility] duration-500 border-line/12 ${
-        pastLast ? "max-md:invisible max-md:opacity-0" : ""
-      } bg-paper/92 backdrop-blur-md md:static md:border-b-0 md:bg-transparent md:backdrop-blur-none`}
+        pastLast ? "invisible opacity-0" : ""
+      } bg-paper/92 backdrop-blur-md ${stuck ? "" : "md:border-b-0 md:bg-transparent md:backdrop-blur-none"}`}
     >
-      <ul className="no-scrollbar mx-auto flex max-w-7xl items-stretch gap-2 overflow-x-auto px-4 py-2 md:grid md:grid-flow-col md:auto-cols-fr md:gap-4 md:overflow-visible md:px-8 md:py-0">
+      <ul className={`no-scrollbar mx-auto flex max-w-7xl items-stretch gap-2 overflow-x-auto px-4 py-2 md:grid md:grid-flow-col md:auto-cols-fr md:gap-4 md:overflow-visible md:px-8 ${stuck ? "md:py-3.5" : "md:py-0"}`}>
         {items.map((item, index) => {
           const active = activeSlug === item.slug;
           const cover = item.couverture || item.images?.[0];
@@ -113,12 +118,12 @@ export function UniverseNav({ items }) {
                 href={`#${item.slug}`}
                 onClick={(event) => goToUniverse(event, item.slug, setActiveSlug)}
                 aria-current={active ? "true" : undefined}
-                className={`flex h-full items-center gap-3 rounded-[0.7rem] border p-1.5 pr-3 transition-colors md:p-2 md:pr-4 ${
+                className={`flex h-full items-center gap-3 rounded-[0.7rem] border p-1.5 pr-3 transition-colors md:pr-4 ${stuck ? "" : "md:p-2"} ${
                   active ? "border-accent bg-white/60" : "border-line/15 hover:border-ink/35"
                 }`}
               >
                 {cover ? (
-                  <span className="relative h-10 w-8 shrink-0 overflow-hidden rounded-[0.4rem] bg-ink/10 md:h-16 md:w-12">
+                  <span className={`relative h-10 w-8 shrink-0 overflow-hidden rounded-[0.4rem] bg-ink/10 ${stuck ? "" : "md:h-16 md:w-12"}`}>
                     <Image src={cover.src} alt={cover.alt || ""} fill sizes="48px" quality={75} className="object-cover" />
                   </span>
                 ) : null}
@@ -185,7 +190,7 @@ export default function Universe({ univers, number = 1, priority = false, exclud
       ref={sectionRef}
       id={univers.slug}
       aria-labelledby={`${univers.slug}-titre`}
-      className="mx-auto max-w-7xl scroll-mt-36 px-4 md:scroll-mt-28 md:px-8"
+      className="mx-auto max-w-7xl scroll-mt-36 px-4 md:scroll-mt-40 md:px-8"
     >
       <div
         className={`grid gap-y-6 ${
