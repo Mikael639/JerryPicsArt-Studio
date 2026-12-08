@@ -33,6 +33,8 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   // L'adresse complète des pages n'est pas transmise aux autres sites quand on clique sur un lien sortant.
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // Une page ouverte depuis un autre site ne peut pas piloter la nôtre ; les fenêtres que le site ouvre restent permises.
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   // Le site n'utilise ni caméra, ni micro, ni position, ni paiement : on les interdit.
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
 ];

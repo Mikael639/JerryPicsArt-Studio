@@ -23,7 +23,9 @@ export default function CountUp({ value, prefix = "", suffix = "", animated = tr
   }, [inView, reduceMotion, animated, value, duration, delay]);
 
   return (
-    <span ref={ref} aria-label={`${prefix}${value}${suffix}`}>
+    <span ref={ref}>
+      {/* Lecteurs d'écran : la valeur finale ; le compteur animé leur est masqué. */}
+      <span className="sr-only">{`${prefix}${value}${suffix}`}</span>
       <span aria-hidden="true" className="tabular-nums">
         {prefix}
         {display}

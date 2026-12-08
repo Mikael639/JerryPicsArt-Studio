@@ -201,7 +201,8 @@ export function PartnersSection({ reduceMotion, items: source, copy: copyOverrid
                   width={partner.width}
                   height={partner.height}
                   loading="eager"
-                  unoptimized
+                  // Passe par les tailles fixes du site (lib/imageLoader.js) : version de 480 px, bien plus légère.
+                  sizes="240px"
                   className={`${PARTNER_SIZE[partner.name] || "h-[calc(var(--logo-h)*0.85)] md:h-(--logo-h)"} w-auto object-contain`}
                   style={{ "--logo-h": `${logoHeightFromSize(partner)}px`, ...logoStyleOnDark(partner) }}
                 />
