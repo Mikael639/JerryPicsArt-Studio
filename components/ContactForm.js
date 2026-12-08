@@ -211,6 +211,13 @@ export default function ContactForm({ type = "" }) {
     >
       <input type="hidden" name="type" value={selectedType} />
       <input type="hidden" name="lang" value={lang} />
+      {/* Champ piège pour les robots : invisible et ignoré par les lecteurs d'écran. */}
+      <div aria-hidden="true" className="absolute left-[-9999px] h-px w-px overflow-hidden">
+        <label>
+          Site web
+          <input name="website" tabIndex={-1} autoComplete="off" />
+        </label>
+      </div>
 
       <TypePicker value={selectedType} onChange={setSelectedType} error={errors.type} copy={copy} />
 

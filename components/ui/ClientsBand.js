@@ -38,8 +38,8 @@ function Logo({ client }) {
         height={client.height}
         // Logos très légers : chargés tout de suite (en différé, certains restaient vides).
         loading="eager"
-        // Logos livrés avec le site : déjà petits, servis tels quels (pas besoin de l'optimiseur d'images).
-        unoptimized={client.logo.startsWith("/")}
+        // Passe par les tailles fixes du site (lib/imageLoader.js) : version de 480 px, bien plus légère.
+        sizes="240px"
         className={`${LOGO_HEIGHT[client.name] || "h-10 md:h-12"} w-auto object-contain`}
         // Logo blanc : passé en gris foncé ; logo sombre ou en couleur : passé en gris (voir lib/logoStyle.js).
         style={logoStyle(client)}

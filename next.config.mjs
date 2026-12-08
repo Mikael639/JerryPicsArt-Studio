@@ -24,7 +24,7 @@ const supabaseHostname = getSupabaseHostname();
 const r2PublicHostname = getR2PublicHostname();
 
 // Protections de navigateur appliquées à toutes les pages. Pas de Content-Security-Policy complète : elle risquerait de
-// bloquer les scripts de Next.js ou de Vercel Analytics ; seule la partie « qui peut afficher le site dans un cadre » est posée.
+// bloquer les scripts de Next.js ; seule la partie « qui peut afficher le site dans un cadre » est posée.
 const securityHeaders = [
   // Le site ne peut être affiché dans un cadre (iframe) que par lui-même : protège l'admin du « clickjacking ».
   { key: "X-Frame-Options", value: "SAMEORIGIN" },
@@ -33,6 +33,8 @@ const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
   // L'adresse complète des pages n'est pas transmise aux autres sites quand on clique sur un lien sortant.
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  // Une page ouverte depuis un autre site ne peut pas piloter la nôtre ; les fenêtres que le site ouvre restent permises.
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin-allow-popups" },
   // Le site n'utilise ni caméra, ni micro, ni position, ni paiement : on les interdit.
   { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()" },
 ];

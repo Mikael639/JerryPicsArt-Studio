@@ -57,6 +57,9 @@ export async function submitContactForm(_previousState, formData) {
   const lang = getStringValue(formData, "lang") === "en" ? "en" : "fr";
   const msg = MESSAGES[lang];
 
+  // Champ piège invisible : rempli seulement par les robots. On répond « envoyé » sans rien enregistrer ni envoyer.
+  if (getStringValue(formData, "website")) return { status: "success", message: msg.success, errors: {} };
+
   const quoteType = getQuoteType(getStringValue(formData, "type"));
   const extra = {};
   for (const field of quoteType?.fields || []) {

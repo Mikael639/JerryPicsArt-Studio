@@ -9,7 +9,6 @@ import Footer from "../components/Footer";
 import ThemeScroll from "../components/ThemeScroll";
 import PageTransition from "../components/PageTransition";
 import { LanguageProvider } from "../components/LanguageProvider";
-import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
 import { GoogleTagManager } from "@next/third-parties/google";
 import ClarityLoader from "../components/ClarityLoader";
@@ -167,7 +166,6 @@ export default async function RootLayout({ children }) {
               {!isAdmin ? <ThemeScroll /> : null}
               {!isAdmin ? <PageTransition /> : null}
               {!isAdmin ? <Footer collections={collections} /> : null}
-              {!isAdmin ? <Analytics /> : null}
               {!isAdmin ? <ConsentBanner /> : null}
             </div>
           </SmoothScroll>
