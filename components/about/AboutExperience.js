@@ -11,7 +11,6 @@ import { siteConfig } from "../../lib/siteConfig";
 import { PAGES_COPY, translateStat } from "../../lib/i18n";
 import { useLanguage } from "../LanguageProvider";
 import PullQuote from "../ui/PullQuote";
-import ArticleEnd from "../ui/ArticleEnd";
 
 function getRevealProps(reduceMotion, delay = 0, amount = 0.22) {
   if (reduceMotion) {
@@ -178,7 +177,7 @@ export default function AboutExperience({ aboutCopy = defaultAboutCopy, stats = 
           ))}
         </section>
 
-        <section className="space-y-10 border-y border-line/12 py-12 md:py-16">
+        <section className="space-y-10 border-t border-line/12 pt-12 md:pt-16">
           <motion.div className="max-w-3xl space-y-5" {...getRevealProps(reduceMotion)}>
             <p className="text-[11px] font-bold uppercase tracking-[0.3em] text-ink/40">{pageCopy.fwEyebrow}</p>
             <p className="font-serif text-3xl leading-snug tracking-tight md:text-4xl">
@@ -204,8 +203,6 @@ export default function AboutExperience({ aboutCopy = defaultAboutCopy, stats = 
             </dl>
           ) : null}
         </section>
-
-        <ArticleEnd />
 
         <section data-theme-section="dark" className="overflow-hidden rounded-feature border border-line/12 bg-[linear-gradient(135deg,rgba(18,15,12,0.98),rgba(29,33,41,0.96))] p-8 text-paper shadow-[0_32px_96px_rgba(12,10,8,0.18)] md:p-12 lg:p-16">
           <motion.div className="grid gap-12 lg:grid-cols-[1.08fr_0.92fr] lg:items-center" {...getRevealProps(reduceMotion)}>
