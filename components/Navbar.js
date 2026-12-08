@@ -4,7 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { siteConfig } from "../lib/siteConfig";
 import { NAV_LABELS, UI_COPY } from "../lib/i18n";
 import { useLanguage } from "./LanguageProvider";
@@ -71,6 +71,11 @@ export default function Navbar({ previews = {} }) {
   const houseLinks = localizedNav.filter((link) => !MAIN_LINKS.includes(link.href));
   const preview = previews[hovered] || previews[MAIN_LINKS.find((href) => previews[href])] || null;
   const [isScrolled, setIsScrolled] = useState(false);
+  // Accueil sur ordinateur : souris immobile, l'en-tête s'efface pour laisser voir la photo du diaporama.
+  const [isIdle, setIsIdle] = useState(false);
+  const [hasFaded, setHasFaded] = useState(false);
+  const headerRef = useRef(null);
+  const hideHeader = isIdle && pathname === "/" && !isOpen;
   // Le bouton « Demander un devis » doit rester visible : l'en-tête ne s'estompe plus.
   const shouldDimOnHome = false;
 
@@ -108,19 +113,43 @@ export default function Navbar({ previews = {} }) {
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
 
+  useEffect(() => {
+    if (pathname !== "/" || !window.matchMedia("(min-width: 768px) and (pointer: fine)").matches) return undefined;
+    let timer = 0;
+    const wake = () => {
+      setIsIdle(false);
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => {
+        const header = headerRef.current;
+        // Seulement devant le diaporama, et jamais si la souris ou le clavier est sur l'en-tête.
+        if (window.scrollY > window.innerHeight / 2 || header?.matches(":hover, :focus-within")) return;
+        setIsIdle(true);
+        setHasFaded(true);
+      }, 3000);
+    };
+    const events = ["mousemove", "mousedown", "keydown", "scroll", "focusin"];
+    events.forEach((name) => window.addEventListener(name, wake, { passive: true }));
+    wake();
+    return () => {
+      window.clearTimeout(timer);
+      events.forEach((name) => window.removeEventListener(name, wake));
+    };
+  }, [pathname]);
+
   return (
     <>
       <motion.header
+        ref={headerRef}
         data-menu-open={isOpen}
         initial={{ y: -100, opacity: 0 }}
-        animate={shouldDimOnHome ? { y: -18, opacity: 0.08 } : { y: 0, opacity: 1 }}
+        animate={shouldDimOnHome ? { y: -18, opacity: 0.08 } : { y: 0, opacity: hideHeader ? 0 : 1 }}
         transition={{
           duration: shouldDimOnHome ? 0.7 : 0.45,
           ease: [0.16, 1, 0.3, 1],
-          delay: pathname === "/" && !shouldDimOnHome ? 2.2 : 0.04,
+          delay: pathname === "/" && !shouldDimOnHome && !hasFaded ? 2.2 : 0.04,
         }}
         style={{ paddingTop: "env(safe-area-inset-top)" }}
-        className={`fixed inset-x-0 top-0 z-50 border-b backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-500 ${
+        className={`fixed inset-x-0 top-0 z-50 border-b backdrop-blur-xl transition-[background-color,box-shadow,border-color] duration-500 ${hideHeader ? "pointer-events-none" : ""} ${
           shouldDimOnHome
             ? "pointer-events-none border-transparent bg-paper/0 shadow-none"
             : isScrolled
