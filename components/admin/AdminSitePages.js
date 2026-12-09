@@ -223,8 +223,8 @@ export default function AdminSitePages({
 
       {page === "a-propos" ? (
         <div className="space-y-3">
-          <Block title="Biographie, histoire et valeurs" hint="Tous les textes de la page À propos.">
-            <AdminAboutEditor aboutCopy={aboutCopy} onSave={onSaveAboutCopy} isSaving={isSaving} />
+          <Block title="Photos, biographie, histoire et valeurs" hint="Les deux photos de Jerry et tous les textes de la page À propos.">
+            <AdminAboutEditor aboutCopy={aboutCopy} onSave={onSaveAboutCopy} isSaving={isSaving} onStatus={onStatus} onError={onError} />
           </Block>
           <Block title="Chiffres" hint="Jusqu’à trois repères figurent aussi sur l’accueil.">
             {stats}
