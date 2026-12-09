@@ -137,7 +137,7 @@ export default function AboutExperience({ aboutCopy = defaultAboutCopy, stats = 
               photo={profile}
               priority
               className="min-h-[32rem] rounded-inset border border-line/10 bg-paper md:min-h-[42rem]"
-              imageClassName="object-[55%_38%]"
+              imageClassName="object-[50%_66%]"
               sizes="(max-width: 1024px) 100vw, 38vw"
             />
           </div>
