@@ -14,6 +14,7 @@ import { GoogleTagManager } from "@next/third-parties/google";
 import ClarityLoader from "../components/ClarityLoader";
 import ConsentBanner from "../components/ConsentBanner";
 import JsonLd from "../components/JsonLd";
+import MaintenanceScreen from "../components/MaintenanceScreen";
 import { siteJsonLd } from "../lib/structuredData";
 import { CONSENT_DEFAULT_SCRIPT, GTM_ID } from "../lib/tracking";
 import { getSiteUrl, siteConfig, toAbsoluteUrl } from "../lib/siteConfig";
@@ -113,20 +114,7 @@ export default async function RootLayout({ children }) {
     return (
       <html lang={lang} className={`${display.variable} ${body.variable}`} suppressHydrationWarning>
         <body className="antialiased bg-paper text-ink" suppressHydrationWarning>
-          <div className="flex min-h-screen flex-col items-center justify-center p-6 text-center">
-            <div className="pointer-events-none fixed inset-0 -z-10 bg-[radial-gradient(circle_at_70%_30%,rgba(188,125,79,0.12),transparent_42%)]" />
-            <p className="text-[11px] uppercase tracking-[0.4em] text-ink/40">Portfolio JerryPicsArt</p>
-            <h1 className="mt-6 font-serif text-5xl md:text-7xl">
-              {lang === "en" ? "Back soon." : "Bientôt de retour."}
-            </h1>
-            <p className="mt-8 max-w-md text-base leading-relaxed text-ink/60 md:text-lg">
-              {lang === "en"
-                ? "The portfolio is currently being updated to bring you an even more refined experience."
-                : "Le portfolio est actuellement en cours de mise à jour pour vous offrir une expérience encore plus raffinée."}
-            </p>
-            <div className="mt-12 h-px w-24 bg-line/20" />
-            <p className="mt-6 text-[11px] uppercase tracking-widest text-ink/45">Stay tuned</p>
-          </div>
+          <MaintenanceScreen lang={lang} />
         </body>
       </html>
     );
