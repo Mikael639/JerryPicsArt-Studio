@@ -438,6 +438,14 @@ export default function AdminPhotosClient({
 
   async function handleToggleMaintenance() {
     const nextValue = !maintenanceMode;
+    if (
+      nextValue &&
+      !window.confirm(
+        "Voulez-vous vraiment couper le site ?\n\nTous les visiteurs verront la page « Bientôt de retour » jusqu'à ce que vous désactiviez la maintenance. L'administration reste accessible."
+      )
+    ) {
+      return;
+    }
     setIsSavingSettings(true);
     setErrorMessage("");
     setStatusMessage("");
