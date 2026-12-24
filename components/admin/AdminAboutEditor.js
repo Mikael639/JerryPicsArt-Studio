@@ -1,8 +1,70 @@
 "use client";
 
 import { useState } from "react";
+import { uploadAboutPhotoAction } from "../../app/admin/photos/actions";
+import { compressImageFile } from "../../lib/imageCompression";
 
-export default function AdminAboutEditor({ aboutCopy, onSave, isSaving }) {
+// Photo de la page : envoi (stockée sur Cloudflare R2), remplacement et texte alternatif (lecteurs d'écran, Google).
+// Sans description, aucune clé « alt » n'est enregistrée : les pages gardent alors leur description par défaut.
+function withAlt(src, alt) {
+  return alt ? { src, alt } : { src };
+}
+
+function AboutPhoto({ label, hint, value, onChange, onStatus, onError }) {
+  const [isUploading, setIsUploading] = useState(false);
+  const photo = typeof value === "string" ? { src: value, alt: "" } : value || {};
+
+  async function pick(event) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setIsUploading(true);
+    onError?.("");
+    try {
+      const { file: small } = await compressImageFile(file, { maxEdge: 2400, quality: 0.88 });
+      const data = new FormData();
+      data.append("file", small);
+      const result = await uploadAboutPhotoAction(data);
+      if (!result.ok) return onError?.(result.message);
+      onChange(withAlt(result.data.src, photo.alt));
+      onStatus?.(result.message);
+    } catch {
+      onError?.("Impossible d'envoyer cette photo.");
+    } finally {
+      setIsUploading(false);
+    }
+  }
+
+  return (
+    <div className="space-y-3">
+      <div>
+        <p className="text-xs font-medium text-ink/70">{label}</p>
+        <p className="text-xs text-ink/50">{hint}</p>
+      </div>
+      <div className="flex flex-wrap items-center gap-4">
+        {photo.src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={photo.src} alt="" className="h-40 w-auto rounded-lg border border-line/20 object-cover" />
+        ) : null}
+        <label className="cursor-pointer rounded-full border border-line/25 px-3 py-1.5 text-xs hover:border-ink">
+          {isUploading ? "Envoi..." : photo.src ? "Changer la photo" : "Ajouter une photo"}
+          <input type="file" accept="image/*" className="hidden" disabled={isUploading} onChange={pick} />
+        </label>
+      </div>
+      <label className="block space-y-1">
+        <span className="text-xs font-medium text-ink/50">Description de la photo (pour les lecteurs d&apos;écran)</span>
+        <input
+          type="text"
+          value={photo.alt || ""}
+          onChange={(event) => onChange(withAlt(photo.src, event.target.value))}
+          className="w-full rounded-xl border border-line/25 bg-paper px-4 py-2 outline-none focus:border-accent"
+        />
+      </label>
+    </div>
+  );
+}
+
+export default function AdminAboutEditor({ aboutCopy, onSave, isSaving, onStatus, onError }) {
   const [localCopy, setLocalCopy] = useState(aboutCopy);
 
   const handleChange = (key, value) => {
@@ -154,6 +216,28 @@ export default function AdminAboutEditor({ aboutCopy, onSave, isSaving }) {
               className="w-full rounded-xl border border-line/25 bg-paper px-4 py-2 outline-none focus:border-accent"
             />
           </label>
+        </div>
+
+        <div className="space-y-5 md:col-span-2">
+          <h3 className="text-xs font-bold uppercase tracking-widest text-ink/40">Photos de Jerry</h3>
+          <div className="grid gap-6 md:grid-cols-2">
+            <AboutPhoto
+              label="Portrait du haut de page"
+              hint="Grande photo en haut de la page À propos, reprise sur l'accueil. Une photo verticale, de préférence en haute qualité."
+              value={localCopy.portraitPhoto}
+              onChange={(photo) => handleChange("portraitPhoto", photo)}
+              onStatus={onStatus}
+              onError={onError}
+            />
+            <AboutPhoto
+              label="Photo à côté du parcours"
+              hint="Affichée à côté de « Mon parcours » et sur la page Mariage (section « Le photographe »)."
+              value={localCopy.profilePhoto}
+              onChange={(photo) => handleChange("profilePhoto", photo)}
+              onStatus={onStatus}
+              onError={onError}
+            />
+          </div>
         </div>
 
         <div className="space-y-4">

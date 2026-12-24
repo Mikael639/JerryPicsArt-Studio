@@ -285,3 +285,10 @@ html.page-leaving footer {
     transform: scale(1.04);
   }
 }
+
+/* En-tête parti au défilement (ordinateur) : le sommaire des séries prend sa place. */
+@media (min-width: 768px) {
+  html[data-header-hidden] .universe-nav {
+    top: 0;
+  }
+}

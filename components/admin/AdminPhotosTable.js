@@ -33,6 +33,20 @@ const universeTabs = [
   { id: "drafts", label: "Brouillons" },
 ];
 
+// Tailles de grille. À partir de 10 colonnes (« dense »), on n'affiche que des vignettes : un clic ouvre la fiche.
+// Les colonnes annoncées valent pour un ordinateur ; sur téléphone et tablette il y en a moins, pour rester lisible.
+const gridSizes = {
+  comfortable: { label: "Confortable (3 col.)", pageSize: 24, className: "grid gap-5 md:grid-cols-2 xl:grid-cols-3" },
+  compact: {
+    label: "Compacte (5 col.)",
+    pageSize: 40,
+    className: "grid gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5",
+  },
+  cols10: { label: "Vignettes (10 col.)", pageSize: 100, dense: true, className: "grid grid-cols-4 gap-2 sm:grid-cols-6 lg:grid-cols-10" },
+  cols15: { label: "Petites (15 col.)", pageSize: 150, dense: true, className: "grid grid-cols-5 gap-1.5 sm:grid-cols-8 lg:grid-cols-15" },
+  cols20: { label: "Mini (20 col.)", pageSize: 200, dense: true, className: "grid grid-cols-6 gap-1 sm:grid-cols-10 lg:grid-cols-20" },
+};
+
 export default function AdminPhotosTable({
   busyId,
   categories,
@@ -56,7 +70,7 @@ export default function AdminPhotosTable({
   const [searchQuery, setSearchQuery] = useState("");
   const [publishFilter, setPublishFilter] = useState("all");
   const [selectedSerie, setSelectedSerie] = useState("all");
-  const [gridDensity, setGridDensity] = useState("comfortable"); // "comfortable" | "compact"
+  const [gridDensity, setGridDensity] = useState("comfortable"); // une clé de gridSizes
   const [currentPage, setCurrentPage] = useState(1);
 
   // Associe chaque photo à sa série officielle (calculée via buildSeries du site)
@@ -149,7 +163,7 @@ export default function AdminPhotosTable({
     });
   }, [photosInUniverse, publishFilter, searchQuery, selectedSerie, serieByPhotoId]);
 
-  const pageSize = gridDensity === "compact" ? 40 : 24;
+  const { pageSize, dense: isDense = false, className: gridClassName } = gridSizes[gridDensity];
   const totalPages = Math.max(1, Math.ceil(filteredPhotos.length / pageSize));
   const safePage = Math.min(currentPage, totalPages);
   const paginatedPhotos = useMemo(() => {
@@ -191,7 +205,7 @@ export default function AdminPhotosTable({
     onReorder(nextPhotos.map((photo, index) => ({ id: photo.id, sortOrder: index + 1 })));
   }
 
-  const isCompact = gridDensity === "compact";
+  const isCompact = gridDensity !== "comfortable";
 
   return (
     <section className="space-y-4">
@@ -297,10 +311,7 @@ export default function AdminPhotosTable({
             setGridDensity(next);
             setCurrentPage(1);
           }}
-          options={[
-            { value: "comfortable", label: "Confortable (3 col.)" },
-            { value: "compact", label: "Compacte (5 col.)" },
-          ]}
+          options={Object.entries(gridSizes).map(([value, { label }]) => ({ value, label }))}
         />
       </div>
 
@@ -330,23 +341,67 @@ export default function AdminPhotosTable({
         </div>
       ) : (
         <div className="space-y-5">
+          {isDense ? (
+            <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-ink/60">
+              <span>Cliquez sur une photo pour ouvrir sa fiche.</span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Diaporama accueil
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-full bg-amber-400" /> Brouillon
+              </span>
+            </p>
+          ) : null}
+          {/* Dense : la grille prend toute la largeur de l'écran, et les vignettes comblent le vide avant la fiche ouverte. */}
           <motion.div
-            layout
-            className={
-              isCompact
-                ? "grid gap-3.5 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5"
-                : "grid gap-5 md:grid-cols-2 xl:grid-cols-3"
-            }
+            layout={!isDense}
+            className={`${gridClassName} ${isDense ? "grid-flow-dense xl:mx-[calc(50%-50vw+2rem)]" : ""}`}
           >
             {paginatedPhotos.map((photo) => {
               const isEditing = editingId === photo.id;
               const isHeroPhoto = (photo.roles || []).includes("hero");
               const serieInfo = serieByPhotoId.get(photo.id);
 
+              if (isDense && !isEditing) {
+                const details = [photo.title || "Photo sans titre", isHeroPhoto && "Diaporama accueil", !photo.isPublished && "Brouillon"]
+                  .filter(Boolean)
+                  .join(" · ");
+
+                return (
+                  <button
+                    key={photo.id}
+                    type="button"
+                    title={details}
+                    aria-label={`Modifier : ${details}`}
+                    onClick={() => setEditingId(photo.id)}
+                    draggable
+                    onDragStart={() => setDraggedId(photo.id)}
+                    onDragOver={(event) => event.preventDefault()}
+                    onDrop={() => handleDrop(photo.id)}
+                    className={`relative aspect-square overflow-hidden rounded-md bg-ink transition hover:ring-2 hover:ring-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                      draggedId === photo.id ? "opacity-60 ring-2 ring-accent" : ""
+                    }`}
+                  >
+                    <Image
+                      src={photo.src}
+                      alt=""
+                      fill
+                      draggable={false}
+                      sizes="160px"
+                      className={`object-cover ${photo.isPublished ? "" : "opacity-50"}`}
+                    />
+                    <span className="absolute left-1 top-1 flex gap-1">
+                      {isHeroPhoto ? <span className="h-2.5 w-2.5 rounded-full bg-emerald-500 ring-1 ring-white" /> : null}
+                      {!photo.isPublished ? <span className="h-2.5 w-2.5 rounded-full bg-amber-400 ring-1 ring-white" /> : null}
+                    </span>
+                  </button>
+                );
+              }
+
               return (
                 <motion.article
                   key={photo.id}
-                  layout
+                  layout={!isDense}
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.24 }}
@@ -356,9 +411,13 @@ export default function AdminPhotosTable({
                   onDrop={() => handleDrop(photo.id)}
                   className={`overflow-hidden rounded-2xl border bg-white/75 shadow-[0_18px_70px_rgba(12,10,8,0.04)] transition ${
                     draggedId === photo.id ? "border-accent opacity-70 ring-4 ring-accent/10" : "border-line/20"
-                  }`}
+                  } ${isDense ? "col-span-full mx-auto w-full max-w-4xl md:flex md:items-start" : ""}`}
                 >
-                  <div className={`relative bg-ink ${isCompact ? "aspect-square" : "aspect-[4/3]"}`}>
+                  <div
+                    className={`relative bg-ink ${isCompact ? "aspect-square" : "aspect-[4/3]"} ${
+                      isDense ? "md:w-80 md:shrink-0" : ""
+                    }`}
+                  >
                     <Image
                       src={photo.src}
                       alt={photo.alt || photo.title}
@@ -379,7 +438,7 @@ export default function AdminPhotosTable({
                     </div>
                   </div>
 
-                  <div className="space-y-4 p-4">
+                  <div className={`space-y-4 p-4 ${isDense ? "min-w-0 flex-1" : ""}`}>
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <h3 className="truncate font-serif text-2xl leading-tight">{photo.title || "Photo sans titre"}</h3>

@@ -205,6 +205,39 @@ export async function uploadTestimonialPhotoAction(formData) {
   }
 }
 
+// Photos de la page À propos (Pages du site > À propos) : portrait du haut de page et photo du parcours.
+export async function uploadAboutPhotoAction(formData) {
+  const cookieStore = await getAuthorizedCookieStore();
+  if (!cookieStore) return unauthorizedResult();
+  if (!isR2Configured()) return createActionResult({ ok: false, message: "Le stockage R2 n'est pas encore configuré." });
+
+  const file = formData.get("file");
+  if (!file || typeof file === "string" || !file.type?.startsWith("image/")) {
+    return createActionResult({ ok: false, message: "Veuillez choisir une image." });
+  }
+  if (file.size > MAX_UPLOAD_FILE_SIZE_BYTES) return createActionResult({ ok: false, message: "Le fichier dépasse la limite de 15 Mo." });
+
+  try {
+    const output = await sharp(Buffer.from(await file.arrayBuffer()))
+      .rotate()
+      .resize(2400, 2400, { fit: "inside", withoutEnlargement: true })
+      .webp({ quality: 86 })
+      .toBuffer({ resolveWithObject: true });
+    const { publicUrl } = await uploadR2Object({
+      storagePath: `site/about/jerry-${crypto.randomUUID().slice(0, 8)}.webp`,
+      buffer: output.data,
+      contentType: "image/webp",
+    });
+    return createActionResult({
+      ok: true,
+      message: "Photo envoyée. Enregistrez la page pour la publier.",
+      data: { src: publicUrl, width: output.info.width, height: output.info.height },
+    });
+  } catch {
+    return createActionResult({ ok: false, message: "Impossible de traiter cette photo." });
+  }
+}
+
 function unauthorizedResult(message = "Session expirée ou non autorisée.") {
   return createActionResult({ ok: false, message });
 }

@@ -264,6 +264,15 @@ export function FeaturedPhoto({ photo, index, onOpen, priority = false }) {
   const { lang } = useLanguage();
   const copy = UI_COPY[lang]?.series || UI_COPY.fr.series;
   const isLandscape = isLandscapePhoto(photo);
+  // La place de la photo est réservée avant son chargement : sans cela, elle mesure 0 px puis pousse d'un coup toute
+  // la suite de la page pendant le défilement. Format inconnu : la hauteur réelle est reprise au chargement.
+  const ratio = photo.width && photo.height ? photo.width / photo.height : null;
+  const reservedStyle = ratio
+    ? {
+        aspectRatio: `${photo.width} / ${photo.height}`,
+        width: `min(100%, ${isLandscape ? 1200 : 560}px, calc(var(--photo-max-h) * ${ratio.toFixed(4)}))`,
+      }
+    : undefined;
   const settleRef = useRef(null);
   const [settled, setSettled] = useState(false);
 
@@ -291,14 +300,19 @@ export function FeaturedPhoto({ photo, index, onOpen, priority = false }) {
         onClick={() => onOpen(index)}
         data-cursor="gallery-item"
         aria-label={copy.openPhoto(photo.alt)}
-        className="group relative mx-auto block w-fit max-w-full overflow-hidden rounded-[0.8rem] bg-ink/5"
+        className="group relative mx-auto block w-fit max-w-full overflow-hidden rounded-[0.8rem] bg-ink/5 [--photo-max-h:70svh] lg:[--photo-max-h:80svh]"
+        style={reservedStyle}
       >
-        <span ref={settleRef} className={`settle block ${settled ? "is-in" : ""}`}>
+        <span ref={settleRef} className={`settle block ${ratio ? "h-full" : ""} ${settled ? "is-in" : ""}`}>
           <FadeImage
             photo={photo}
             priority={priority}
             sizes={isLandscape ? "(max-width: 1280px) 100vw, 1200px" : "(max-width: 767px) 90vw, 560px"}
-            className="block h-auto w-auto max-h-[70svh] max-w-full lg:max-h-[80svh]"
+            className={
+              ratio
+                ? "block h-full w-full object-cover"
+                : "block h-auto w-auto max-h-[70svh] max-w-full lg:max-h-[80svh]"
+            }
           />
         </span>
         <span className="pointer-events-none absolute inset-0 bg-ink/0 transition-colors duration-300 group-hover:bg-ink/10" />
